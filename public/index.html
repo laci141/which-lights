@@ -840,8 +840,8 @@ const gaps = (mat, most) => {
   const all = (mat.replace(/([^\n])\n(?!\n)/g, '$1 ').match(/[^.!?…\n]+[.!?…]+/g) || []).map(x => x.trim()).filter(x => x.length > 44 && x.length < 230 && /^\p{Lu}/u.test(x) && !/[?=|]/.test(x));
   const words = x => (x.match(/\d+(?:[.,]\d+)*|\p{L}+/gu) || []), count = {};
   words(mat).forEach(w => { const k = w.toLowerCase(); count[k] = (count[k] || 0) + 1; });
-  const worth = (w, n) => /^\d/.test(w) ? 3 : n && w.length >= 7 && w !== w.toUpperCase() && !DULL.has(w.toLowerCase()) ? (/^\p{Lu}/u.test(w) ? 1.5 : 1) + Math.min(count[w.toLowerCase()], 6) / 3 + Math.min(w.length, 11) / 11 : 0;
-  const cards = all.map(x => words(x).map((w, n) => [worth(w, n), w]).sort((a, b) => b[0] - a[0]).filter(c => c[0]).map(([v, w]) => ({v, w, x}))).filter(c => c.length);
+  const worth = (w, n) => /^\d/.test(w) ? (w.length > 1 ? 3 : 0) : n && w.length >= 7 && w !== w.toUpperCase() && !DULL.has(w.toLowerCase()) ? (/^\p{Lu}/u.test(w) ? .3 : 1) + Math.min(count[w.toLowerCase()], 6) / 3 + Math.min(w.length, 11) / 11 : 0;
+  const cards = all.map(x => words(x).map((w, n) => [worth(w, n), w]).sort((a, b) => b[0] - a[0]).filter(([v, w]) => v && x.toLowerCase().split(w.toLowerCase()).length === 2).map(([v, w]) => ({v, w, x}))).filter(c => c.length);
   const used = new Set(), out = [], size = Math.max(1, cards.length / most); // one from each stretch of the text
   for (let k = 0; k < most; k++) {
     const best = cards.slice(Math.round(k * size), Math.round((k + 1) * size)).map(c => c.find(o => !used.has(o.w.toLowerCase()))).filter(Boolean).sort((a, b) => b.v - a.v)[0];
