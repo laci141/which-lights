@@ -15,6 +15,8 @@ A study page: it quizzes you from your own material, brings every question back 
 
 One line for each question: `question = answer`. For a race, wrong answers may follow: `question = answer | wrong | wrong | wrong`. Without them the page uses answers to the other questions, or nearby numbers. "Copy the request for Claude" makes a text that has Claude write such lines from your notes. On this site no AI runs and no key is needed.
 
+The site runs no AI. For ordinary text it offers two ways: a request to copy into any Claude chat, whose reply starts the quiz, or simple fill-in questions made on the page.
+
 ## What can be uploaded
 
 Works: Word `.docx`, PDF, scanned PDF, EPUB, `.txt`, `.md`, `.csv`, and photos of printed pages (`.jpg`, `.png`, `.webp`). Does not work: old `.doc`, Kindle books, books with copy protection, PDFs with a password, handwriting, PowerPoint, Excel, HEIC, sound and video.

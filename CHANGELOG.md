@@ -15,8 +15,10 @@
 - Long files: choose pages or chapters of a PDF, Word, EPUB or text file; the next part is offered afterwards.
 - EPUB books without copy protection.
 - Scanned PDFs and photos of printed pages are read on the reader's own device, in four languages. `tools/check-files.cjs` checks long and scanned files.
+- Simple fill-in questions made on the page itself, without Claude.
 
 ### Changed
+- "Make my questions" on the site no longer ends in an error for ordinary text: it offers Claude (copy the request, open Claude, paste the reply, the quiz starts) or simple questions at once.
 - Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.
 
 ### Fixed

@@ -103,7 +103,26 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     await Promise.all([site(), claude()]);
   };
 
-  await Promise.all([epub(), word(), pdf(), pictures()]);
+  // "Make my questions" always leads to questions, also where Claude cannot be reached
+  const questions = async () => {
+    const p = await open(), facts = 'The human heart beats about 70 times in one minute when a person is resting. Oxygen travels from the lungs to every tissue inside the red blood cells. The largest artery of the body is called the aorta by every anatomist. Capillaries are so narrow that blood cells pass through them one after another. ';
+    await p.click('#make'); assert.match(await p.textContent('p.no'), /Add some material/);
+    await p.fill('#mat', facts + 'E = mc2 is only one formula. ' + facts);
+    await p.click('#make'); await p.waitForSelector('#how');
+    await shot(p, 'how-phone');
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
+    await p.evaluate(() => { navigator.clipboard.writeText = async (x) => { window.copied = x; }; window.open = (u) => { window.opened = u; }; });
+    await p.click('#toClaude'); await p.waitForSelector('#reply');
+    assert.deepEqual(await p.evaluate(() => [window.opened, window.copied.includes('red blood cells')]), ['https://claude.ai/new', true]);
+    await p.fill('#reply', 'Sorry, I cannot.'); await p.click('#useReply'); assert.match(await p.textContent('#how .no'), /whole reply/);
+    await p.fill('#reply', 'Here they are:\n1. **Largest artery?** = Aorta | Vein | Lung | Liver\n2. Beats a minute? = 70 | 20 | 200 | 500'); await p.click('#useReply');
+    assert.equal(await p.textContent('#panel h2'), 'Largest artery?');
+    await p.click('#n-own'); await p.fill('#mat', facts); await p.click('#make'); await p.click('#gaps');
+    assert.match(await p.textContent('#panel h2'), /_____/);
+    await p.click('#n-own'); await p.fill('#mat', 'Too short'); await p.click('#make'); await p.click('#gaps'); assert.match(await p.textContent('p.no'), /too short/);
+  };
+
+  await Promise.all([epub(), word(), pdf(), pictures(), questions()]);
   assert.deepEqual(errors, []);
   console.log('files ok');
   await browser.close();
