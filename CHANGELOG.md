@@ -16,7 +16,7 @@
 - EPUB books without copy protection.
 - Scanned PDFs and photos of printed pages are read on the reader's own device, in four languages. `tools/check-files.cjs` checks long and scanned files.
 - Simple fill-in questions made on the page itself, without Claude. They skip words that the sentence repeats and single digits.
-- Waiting room: the host lets every player in or not, and can remove players.
+- Waiting room: the host sees who is at the door at the top of the panel, lets them in or not, and can remove players.
 - Content security policy, and fingerprints (sha384) for the libraries that the page loads.
 
 ### Changed
