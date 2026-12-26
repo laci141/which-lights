@@ -1,0 +1,42 @@
+# Which lights stay on
+
+A study page: it quizzes you from your own material, brings every question back on a later day, and lets two to eight people race each other. English and Hungarian. One HTML file without a build step, and a small Cloudflare Worker for the rooms.
+
+## Parts
+
+| Tab | What happens |
+| --- | --- |
+| Quiz me | Questions from pasted lines, Word, text or PDF files; they return after 1, 3, 7, 14 and 30 days |
+| Race | Two to eight players answer the same questions at the same time; every right answer lights a lamp in their tower |
+| Animation | One minute about two students and what they still know a week later |
+| Try the methods, What is true | Small experiments, and study methods sorted by how well they are supported, with sources |
+
+## Questions
+
+One line for each question: `question = answer`. For a race, wrong answers may follow: `question = answer | wrong | wrong | wrong`. Without them the page uses answers to the other questions, or nearby numbers. "Copy the request for Claude" makes a text that has Claude write such lines from your notes. On this site no AI runs and no key is needed.
+
+## Race
+
+The room asks the questions, keeps the time (20 seconds each) and counts. The right option leaves the server only when the question is over. Most lamps win; with equal lamps the shorter answering time. A player who loses the connection comes back to the same place. Names and questions are deleted about ten minutes after everybody has left.
+
+## Run
+
+```bash
+npm install
+npm start
+```
+
+opens the page and its rooms on http://localhost:8787.
+
+## Test
+
+```bash
+npm test
+node tools/check-race.cjs
+```
+
+The first tests the rules. The second plays a race with eight browsers against `npm start` and needs Playwright.
+
+## Deploy
+
+On Cloudflare, connect this repository under Workers & Pages. No build command; the deploy command is `npx wrangler deploy`. From then on every push to `main` goes live. The rooms need no database set-up.

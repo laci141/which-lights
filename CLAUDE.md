@@ -1,0 +1,9 @@
+# Which lights stay on: project memory
+
+- Chat in short Hungarian. Code, comments, commits and `CHANGELOG.md` in English. The page is English with a Hungarian switch: every text goes into both `T.en` and `T.hu`.
+- Every commit adds a line to `CHANGELOG.md` under today's date and ends with "🤖 Generated with Claude Code" only: no session link, no trailer.
+- `public/index.html` is the whole page and is also published as a claude.ai artifact. There `window.claude` exists: Claude writes the questions, and the race is hidden because the page cannot reach a server. On Cloudflare it is the other way round (`online`).
+- Colours: warm palette, blue is the weakest channel in every colour. Glass panels on phone and desktop. One lamp is exactly one right answer.
+- `worker/race.js` holds the rules, without Cloudflare, tested by `npm test`. `worker/index.js` is the room: it sends the whole state each time, and its single alarm either moves the race on or deletes an empty room.
+- The right option must not leave the server before the question is over.
+- After changes to the race: `npm start`, then `node tools/check-race.cjs`.
