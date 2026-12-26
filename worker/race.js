@@ -50,6 +50,13 @@ export function deal(list, random = Math.random) {
   });
 }
 
+/** What strangers see of a public room, or null when there is nothing to show. The right answers and other names stay out. */
+export function notice(room, online) {
+  if (!room?.open || !online.length) return null;
+  const playing = !['lobby', 'over'].includes(room.phase);
+  return { name: online[0].name, set: room.set.name, count: room.set.list.length, players: online.length, state: playing ? 'playing' : online.length >= PLACES ? 'full' : 'waiting' };
+}
+
 /** Most lamps first; with equal lamps the faster player. Returns places from 1, equal ones shared. */
 export function places(seats) {
   const lit = (s) => s.hits.filter(Boolean).length;

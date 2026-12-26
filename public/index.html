@@ -119,7 +119,7 @@ body.live header{display:none}body.live main{padding-top:12px}body.live main.rac
 @keyframes nod{from{transform:rotate(-2deg)}to{transform:rotate(4deg)}}
 @keyframes pen{to{transform:translate(-9px,2px)}}
 @keyframes page{0%,55%{transform:scaleX(1)}85%,100%{transform:scaleX(-1)}}
-.set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,226,180,.18)}
+.set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,226,180,.18)}.tick{display:flex;gap:12px;align-items:center;min-height:44px;margin-top:12px;cursor:pointer}.tick input{width:22px;height:22px;flex:none;accent-color:#ee8a45}
 .set div{flex:1 1 180px;overflow-wrap:anywhere}
 .group{margin-top:40px}
 .tag{display:inline-block;font-weight:600;font-size:15px;padding:3px 10px;border-radius:8px;margin-bottom:10px;color:#2f1a0f;background:var(--mint)}
@@ -222,6 +222,7 @@ en:{
   files4:[['human-bones.txt',['Text: human bones, 8 questions','works at once, no Claude needed']],['https://www.nasa.gov/sites/default/files/files/Our_Solar_System_Lithograph.pdf',['PDF: our solar system','by NASA, 2 pages, from 2013, so its number of moons is out of date']],['human-skeleton.jpg',['Picture: human skeleton with names','by LadyofHats, public domain']],['emberi-csontok.docx',['Word: human bones, in Hungarian','made for this page']]], copyQ:'Copy questions', copied:'Copied', reqB:'Copy the request for Claude', challenge:'Race others with these',
   siteP:'Add lines such as "question = answer", pasted or as a file, and get quizzed on them. Claude can write them: paste your notes below, copy the request, send it in any Claude chat, and paste the reply back here.', sitePriv:'The questions stay in this browser and do not move to other devices.',
   race:'Race', raceH:'Race your friends', raceP:'Two to eight players get the same questions at the same time, each on their own phone or computer. Every right answer lights a lamp in your tower.', meL:'Your name', newRace:'Start a room', setL:'Questions', openB:'Open the room', joinH:'Join with a code', joinB:'Join', codeL:'Room code', racePriv:'Names and questions go to the room on the server. They are deleted about ten minutes after everybody has left.',
+  roomsH:'Public rooms', roomsWait:'Looking for rooms…', roomsNone:'No public room is open right now. Open one yourself and tick “Public room”.', roomsN:(p, r)=>`${p === 1 ? '1 person' : p + ' people'} in ${r === 1 ? '1 public room' : r + ' public rooms'} right now`, roomSays:(n, s)=>`${n} of 8 players · ${{waiting:'waiting, you can join', full:'full', playing:'racing now'}[s]}`, pubL:'Public room', pubN:'Everybody on this page sees your name, the name of the questions and the number of players, and can join.', pubOn:'This is a public room: strangers can join too.',
   raceNote:{joining:'Connecting…', again:'Connection lost, trying again…', lost:'The room could not be reached. Check your internet and try again.', missing:'There is no room with this code.', full:'This room already has eight players.', running:'This race has already started. Join when it is over.', moved:'You continued this race in another window.', few:'These questions cannot make four different options. Use at least four with different answers.'},
   lobbyH:'Send this code to the others', qN:n=>`${n} questions`, copyL:'Copy the invitation link', here:n=>n===1?'1 player is here.':`${n} players are here.`, alone:'At least one more player has to join.', waitHost:n=>`Waiting for ${n} to start.`, startB:'Start the race', rematch:'Race again', leave:'Leave', ready:'Get ready', rules:'You have 20 seconds for each question. Most lamps win. With equal lamps the faster one wins.',
   youWin:'You won!', wins:n=>`${n} won!`, draw:'It is a draw', lampsN:n=>n===1?'1 lamp':`${n} lamps`, tie:'With equal lamps the shorter answering time decides.', learnH:'Worth another look', gotIt:'Right, your lamp is on.', notIt:'Not this time.', late:'Time is up.', waitN:(a,b)=>`${a} of ${b} have answered.`, spread:'Spread out', back2:'All my sets', play:'Play', pause:'Pause', again2:'Play again', filmT:'Position in the animation', cuts:'Chapters', restart:'Start over', speed:'Speed', goOn:'Continue', planFull:'The plan is full. Clear it to place them again.', timeOf:s=>`${s} of 60 seconds`, keys:'Keys: Space plays and pauses, the arrows jump 5 seconds, F is full screen. A click on the picture also plays and pauses.', toQuiz:'Quiz me on my own material',
@@ -301,6 +302,7 @@ hu:{
   files4:[['emberi-csontok.txt',['Szöveg: emberi csontok, 8 kérdés','rögtön működik, Claude nélkül']],['emberi-csontok.docx',['Word: emberi csontok','ehhez a laphoz készült']],['emberi-csontok.pdf',['PDF: emberi csontok','ugyanaz PDF-ben']],['https://www.nasa.gov/sites/default/files/files/Our_Solar_System_Lithograph.pdf',['PDF: a Naprendszer, angolul','a NASA-tól, 2 oldal, 2013-as, ezért a holdak száma már elavult']],['human-skeleton.jpg',['Kép: emberi csontváz angol nevekkel','LadyofHats rajza, közkincs']]], copyQ:'Kérdések másolása', copied:'Másolva', reqB:'Kérés másolása Claude-nak', challenge:'Versenyezz ezekből másokkal',
   siteP:'Adj meg „kérdés = válasz” sorokat bemásolva vagy fájlból, és kikérdezlek belőlük. Claude is megírhatja őket: másold be alulra a jegyzeted, másold ki a kérést, küldd el bármelyik Claude-beszélgetésben, a választ pedig illeszd be ide.', sitePriv:'A kérdések ebben a böngészőben maradnak, más eszközre nem kerülnek át.',
   race:'Verseny', raceH:'Versenyezz a barátaiddal', raceP:'Kettőtől nyolc játékosig mindenki ugyanazt a kérdést kapja egyszerre, a saját telefonján vagy gépén. Minden helyes válasz lámpát gyújt a tornyodban.', meL:'A neved', newRace:'Nyiss szobát', setL:'Kérdések', openB:'Szoba nyitása', joinH:'Belépés kóddal', joinB:'Belépek', codeL:'Szobakód', racePriv:'A nevek és a kérdések a szerveren lévő szobába kerülnek. Nagyjából tíz perccel azután törlődnek, hogy mindenki kilépett.',
+  roomsH:'Nyilvános szobák', roomsWait:'Szobák keresése…', roomsNone:'Most nincs nyitott nyilvános szoba. Nyiss egyet te, és jelöld be, hogy „Nyilvános szoba”.', roomsN:(p, r)=>`Most ${p} ember van ${r} nyilvános szobában`, roomSays:(n, s)=>`${n} játékos a 8-ból · ${{waiting:'vár, beléphetsz', full:'megtelt', playing:'épp versenyeznek'}[s]}`, pubL:'Nyilvános szoba', pubN:'A lapon mindenki látja a nevedet, a kérdéssor nevét és a létszámot, és bárki beléphet.', pubOn:'Ez nyilvános szoba: idegenek is beléphetnek.',
   raceNote:{joining:'Kapcsolódás…', again:'Megszakadt a kapcsolat, újrapróbálom…', lost:'Nem érem el a szobát. Nézd meg az internetet, és próbáld újra.', missing:'Nincs szoba ezzel a kóddal.', full:'Ebben a szobában már nyolcan vannak.', running:'Ez a verseny már elindult. Lépj be, ha vége.', moved:'Ezt a versenyt egy másik ablakban folytattad.', few:'Ezekből a kérdésekből nem jön ki négy különböző válasz. Legalább négy kérdés kell, eltérő válaszokkal.'},
   lobbyH:'Küldd el ezt a kódot a többieknek', qN:n=>`${n} kérdés`, copyL:'Meghívó link másolása', here:n=>`${n} játékos van itt.`, alone:'Még legalább egy játékosnak be kell lépnie.', waitHost:n=>`${n} indítja a versenyt.`, startB:'Indul a verseny', rematch:'Új verseny', leave:'Kilépés', ready:'Készülj', rules:'Minden kérdésre 20 másodperced van. A legtöbb lámpa nyer. Egyforma lámpaszámnál a gyorsabb nyer.',
   youWin:'Nyertél!', wins:n=>`${n} nyert!`, draw:'Döntetlen', lampsN:n=>`${n} lámpa`, tie:'Egyforma lámpaszámnál a rövidebb válaszidő dönt.', learnH:'Ezeket nézd át újra', gotIt:'Helyes, ég a lámpád.', notIt:'Ez most nem jött össze.', late:'Lejárt az idő.', waitN:(a,b)=>`${b} játékosból ${a} már válaszolt.`, spread:'Elosztva', back2:'Összes anyagom', play:'Lejátszás', pause:'Szünet', again2:'Újra', filmT:'Hol tart az animáció', cuts:'Fejezetek', restart:'Elölről', speed:'Sebesség', goOn:'Folytatás', planFull:'Tele van a terv. A törléssel kezdheted újra.', timeOf:s=>`${String(s).replace('.', ',')} másodperc a 60-ból`, keys:'Billentyűk: a szóköz indít és megállít, a nyilak 5 másodpercet ugranak, az F a teljes képernyő. A képre kattintva is indul és megáll.', toQuiz:'Kérdezz ki a saját anyagomból',
@@ -332,7 +334,7 @@ hu:{
 }};
 
 // ---------- state ----------
-const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:''};
+const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:'', pub:false, rooms:null};
 const t = () => T[S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({lang:S.lang, deck:S.deck, sets:S.sets, me:S.me})); } catch {} };
@@ -803,7 +805,7 @@ const seat = { get() { try { return JSON.parse(sessionStorage.getItem('race')); 
 let mine = null; // {code, key} of our place in a room
 const say = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const drawRace = () => { if (S.step === 'race') render(); };
-const quit = why => { const old = ws; ws = null; if (old) { try { old.send('{"t":"leave"}'); } catch {} old.close(); } mine = null; R = null; seat.set(null); S.note = why || ''; drawRace(); };
+const quit = why => { const old = ws; ws = null; if (old) { try { old.send('{"t":"leave"}'); } catch {} old.close(); } mine = null; R = null; seat.set(null); S.note = why || ''; drawRace(); askRooms(); };
 const enter = code => {
   if (mine?.code !== code) mine = {code, key:crypto.randomUUID()};
   seat.set(mine); S.note = 'joining';
@@ -828,12 +830,25 @@ const openRoom = async () => {
   const set = S.pickSet && S.sets.find(s => s.id === S.pickSet), [name, qa] = BONES[S.lang];
   S.note = 'joining'; drawRace();
   try {
-    const got = await fetch('/api/rooms', {method:'POST', body:JSON.stringify(set ? {name:set.name, list:shuffle(set.list).slice(0, 20).map(({q, a, w}) => ({q, a, w}))} : {name, list:qa.map(([q, a, w]) => ({q, a, w}))})});
+    const got = await fetch('/api/rooms', {method:'POST', body:JSON.stringify(set ? {open:S.pub, name:set.name, list:shuffle(set.list).slice(0, 20).map(({q, a, w}) => ({q, a, w}))} : {open:S.pub, name, list:qa.map(([q, a, w]) => ({q, a, w}))})});
     if (got.status === 400) { S.note = 'few'; return drawRace(); }
     if (!got.ok) throw 0;
     enter((await got.json()).code);
   } catch { S.note = 'lost'; drawRace(); }
 };
+// Public rooms: asked for only while somebody looks at the list; the rest of the panel stays as it is, also what is being typed
+const roomList = x => {
+  if (!S.rooms) return `<p class="note">${x.roomsWait}</p>`;
+  if (!S.rooms.length) return `<p class="note">${x.roomsNone}</p>`;
+  return `<p><b>${x.roomsN(S.rooms.reduce((n, r) => n + r.players, 0), S.rooms.length)}</b></p>` + S.rooms.map(r => `<div class="set"><div><b>${esc(r.name)}</b> · ${esc(r.set)}<br><span class="note">${x.roomSays(r.players, r.state)}</span></div>${r.state === 'waiting' ? `<button type="button" id="in-${esc(r.code)}" data-room="${esc(r.code)}" aria-label="${x.joinB}: ${esc(r.name)}">${x.joinB}</button>` : ''}</div>`).join('');
+};
+const showRooms = () => { const box = $('rooms'), html = roomList(t()), had = document.activeElement?.id; if (!box || box.dataset.now === html) return; box.innerHTML = html; box.dataset.now = html; if (had) $(had)?.focus({preventScroll:true}); };
+const askRooms = async () => {
+  if (!online || R || mine || S.step !== 'race' || document.hidden) return;
+  try { const got = await fetch('/api/rooms/open'); if (!got.ok) return; S.rooms = (await got.json()).rooms; showRooms(); } catch { /* the next round tries again */ }
+};
+setInterval(askRooms, 8000);
+document.addEventListener('visibilitychange', askRooms);
 const joinRoom = () => { const code = S.code.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(code)) enter(code); else { S.note = 'missing'; render(); } };
 const invite = () => `${location.origin}/?join=${mine.code}`;
 const copy = async text => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
@@ -854,12 +869,14 @@ const raceScene = () => {
 };
 const racePanel = x => {
   const note = `<p class="${['joining', 'again', ''].includes(S.note || '') ? 'note' : 'no'}" role="status">${S.note ? x.raceNote[S.note] : ''}</p>`;
+  const tick = on => `<label class="tick"><input type="checkbox" id="pub" ${on ? 'checked' : ''}><span>${x.pubL}<br><span class="note">${x.pubN}</span></span></label>`;
   if (!R) return `<h2>${x.raceH}</h2><p>${x.raceP}</p><label for="me"><b>${x.meL}</b></label><input type="text" id="me" maxlength="12" value="${esc(S.me)}" autocomplete="off">
-    <h3 style="margin-top:26px">${x.newRace}</h3><div class="row" style="align-items:center"><label for="pickSet">${x.setL}</label><select id="pickSet" style="max-width:100%"><option value="">${BONES[S.lang][0]}</option>${S.sets.map(s => `<option value="${esc(s.id)}" ${s.id === S.pickSet ? 'selected' : ''}>${esc(s.name)} (${s.list.length})</option>`).join('')}</select><button type="button" class="main" id="open">${x.openB}</button></div>
+    <h3 style="margin-top:26px">${x.newRace}</h3><div class="row" style="align-items:center"><label for="pickSet">${x.setL}</label><select id="pickSet" style="max-width:100%"><option value="">${BONES[S.lang][0]}</option>${S.sets.map(s => `<option value="${esc(s.id)}" ${s.id === S.pickSet ? 'selected' : ''}>${esc(s.name)} (${s.list.length})</option>`).join('')}</select><button type="button" class="main" id="open">${x.openB}</button></div>${tick(S.pub)}
+    <h3 style="margin-top:26px">${x.roomsH}</h3><div id="rooms" aria-live="polite">${roomList(x)}</div>
     <h3 style="margin-top:26px">${x.joinH}</h3><form id="join" class="row"><input type="text" id="code" maxlength="4" value="${esc(S.code)}" placeholder="BCDF" aria-label="${x.codeL}" autocomplete="off" autocapitalize="characters" style="flex:1 1 120px;width:auto;text-transform:uppercase;letter-spacing:.2em"><button>${x.joinB}</button></form>${note}<p class="note">${x.racePriv}</p>`;
   const me = R.seats.find(s => s.me), here = R.seats.filter(s => s.on).length, leave = `<button type="button" id="leave">${x.leave}</button>`, boss = R.seats.find(s => s.host), start = me?.host ? `<button type="button" class="main" id="go" ${here < 2 ? 'disabled' : ''}>${R.phase === 'over' ? x.rematch : x.startB}</button>` : '';
   const wait = me?.host ? (here < 2 ? x.alone : '') : x.waitHost(esc(boss?.name ?? ''));
-  if (R.phase === 'lobby') return `<h2>${x.lobbyH}</h2><p>${esc(R.set)} · ${x.qN(R.count)}</p><div class="code" aria-label="${x.codeL}: ${mine.code.split('').join(' ')}">${mine.code}</div><div class="row"><button type="button" id="invite">${S.copied ? x.copied : x.copyL}</button></div>${S.link ? `<input type="text" id="linkBox" readonly value="${esc(invite())}" aria-label="${x.copyL}">` : ''}<p aria-live="polite"><b>${x.here(here)}</b> ${wait}</p><div class="row">${start}${leave}</div>${note}`;
+  if (R.phase === 'lobby') return `<h2>${x.lobbyH}</h2><p>${esc(R.set)} · ${x.qN(R.count)}</p><div class="code" aria-label="${x.codeL}: ${mine.code.split('').join(' ')}">${mine.code}</div><div class="row"><button type="button" id="invite">${S.copied ? x.copied : x.copyL}</button></div>${S.link ? `<input type="text" id="linkBox" readonly value="${esc(invite())}" aria-label="${x.copyL}">` : ''}<p aria-live="polite"><b>${x.here(here)}</b> ${wait}</p>${me?.host ? tick(R.open) : R.open ? `<p class="note">${x.pubOn}</p>` : ''}<div class="row">${start}${leave}</div>${note}`;
   if (R.phase === 'count') return `<h2>${x.ready}</h2><p>${x.rules}</p>${note}`;
   if (R.phase === 'over') {
     const rank = [...R.seats].sort((a, b) => a.place - b.place), top = rank.filter(s => s.place === 1), missed = R.review.filter((_, i) => !me?.hits[i]);
@@ -931,6 +948,7 @@ const go = step => {
   if (step === 'own' && S.step === 'own' && !ctl) S.own = null;
   if (S.step === 'start' && !['idle', 'done'].includes(S.phase)) { S.phase = 'idle'; S.deck = null; }
   S.step = STEPS.includes(step) && (step !== 'race' || online) ? step : 'own';
+  if (S.step === 'race') setTimeout(askRooms);
   // Scenes with a before and after play themselves once on entry
   if (S.step === 'recall' || S.step === 'mix') { S[S.step] = calm ? 1 : 0; if (!calm) later(() => { S[S.step] = 1; render(); }, 2600); }
   if (S.step === 'forget') { S.time = 0; if (!calm) { const run = () => { if (S.time < 6) { setTime(S.time + 1); later(run, 1100); } }; later(run, 1500); } }
@@ -952,6 +970,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) go(d.go);
   else if (d.opt) pickOption(+d.opt);
+  else if (d.room) enter(d.room);
   else if (b.id === 'open') openRoom();
   else if (b.id === 'go') say({t:'start'});
   else if (b.id === 'leave') quit();
@@ -994,6 +1013,7 @@ document.addEventListener('input', e => {
   else if (i.id === 'count') S.count = +i.value;
   else if (i.id === 'me') { S.me = i.value; save(); }
   else if (i.id === 'code') S.code = i.value;
+  else if (i.id === 'pub') { if (R) say({t:'open', on:i.checked}); else S.pub = i.checked; }
   else if (i.id === 'pickSet') S.pickSet = i.value;
   else if (i.id === 'mine') S.own.typed = i.value;
   else if (i.dataset.q) S.typed[i.dataset.q] = i.value;

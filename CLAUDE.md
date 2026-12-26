@@ -7,5 +7,6 @@
 - `worker/race.js` holds the rules, without Cloudflare, tested by `npm test`. `worker/index.js` is the room: it sends the whole state each time, and its single alarm either moves the race on or deletes an empty room.
 - The right option must not leave the server before the question is over.
 - After changes to the page: `node tools/check-page.cjs`. In the animation the text may name a number only while the counters show it (`SPLIT`).
-- After changes to the race: `npm start`, then `node tools/check-race.cjs`.
+- After changes to the race: `npm start`, then `node tools/check-race.cjs` and `node tools/check-rooms.cjs`.
+- Rooms are private unless the host ticks "Public room". `Lobby` holds the public ones; it may show only what `notice()` returns.
 - The repository is public: no private data. `.claude/` and `PROMPT.md` stay out of commits.

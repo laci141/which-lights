@@ -25,6 +25,8 @@ Files to try are in [`public/examples`](public/examples). The text, Word and PDF
 
 The room asks the questions, keeps the time (20 seconds each) and counts. The right option leaves the server only when the question is over. Most lamps win; with equal lamps the shorter answering time. A player who loses the connection comes back to the same place. Names and questions are deleted about ten minutes after everybody has left.
 
+A room is private: only people with its code or link get in. Its host can tick "Public room"; then the Race tab lists it for everybody, with the host's name, the name of the questions, the number of players and whether it is racing.
+
 ## Run
 
 ```bash
@@ -40,9 +42,10 @@ opens the page and its rooms on http://localhost:8787.
 npm test
 node tools/check-page.cjs
 node tools/check-race.cjs
+node tools/check-rooms.cjs
 ```
 
-The first tests the rules, the second the page, and the third plays a race with eight browsers against `npm start`. The last two need Playwright.
+The first tests the rules, the second the page, the third plays a race with eight browsers and the fourth looks at the list of public rooms, both against `npm start`. The last three need Playwright.
 
 ## Deploy
 

@@ -11,6 +11,7 @@
 - Animation: time shown, seven chapters to jump to, speed, start over, a click on the picture and keys (Space, K, arrows, Home, End, F) to play, pause and jump. The last picture sums up the main numbers.
 - `tools/check-page.cjs` checks the page without a server in a real browser.
 - "What can I upload?" on the page, with free files to try: text, Word, PDF and a picture.
+- Public rooms: the host can tick "Public room", and the Race tab lists these rooms with their number of players. Rooms stay private otherwise. `tools/check-rooms.cjs` checks it.
 
 ### Changed
 - Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.

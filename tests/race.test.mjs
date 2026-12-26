@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanName, cleanSet, deal, places, wrongs } from '../worker/race.js';
+import { cleanName, cleanSet, deal, notice, places, wrongs } from '../worker/race.js';
 
 const bones = [['How many bones?', '206'], ['Longest bone?', 'Femur'], ['Smallest bone?', 'Stapes'], ['Forearm?', 'Ulna and radius'], ['Knee?', 'Patella'], ['Ribs?', '12']].map(([q, a]) => ({ q, a, w: [] }));
 
@@ -39,4 +39,13 @@ test('lamps decide, then time, and equal players share a place', () => {
 test('names keep letters of every language, not markup', () => {
   assert.equal(cleanName(' <b>Űrhajós Ödön</b>'), 'bŰrhajós Ödö');
   assert.equal(cleanName(null), '');
+});
+
+test('only a public room with somebody in it is listed, without its answers', () => {
+  const room = { open: true, phase: 'lobby', set: { name: 'Bones', list: bones } }, two = [{ name: 'Lara', key: 'secret' }, { name: 'Anna', key: 'secret' }];
+  assert.deepEqual(notice(room, two), { name: 'Lara', set: 'Bones', count: 6, players: 2, state: 'waiting' });
+  assert.equal(notice({ ...room, open: false }, two), null);
+  assert.equal(notice(room, []), null);
+  assert.equal(notice({ ...room, phase: 'ask' }, two).state, 'playing');
+  assert.equal(notice(room, Array(8).fill(two[0])).state, 'full');
 });
