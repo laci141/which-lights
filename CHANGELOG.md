@@ -17,14 +17,21 @@
 - Scanned PDFs and photos of printed pages are read on the reader's own device, in four languages. `tools/check-files.cjs` checks long and scanned files.
 - Simple fill-in questions made on the page itself, without Claude. They skip words that the sentence repeats and single digits.
 - Waiting room: the host sees who is at the door at the top of the panel, lets them in or not, and can remove players.
+- Romanian and German, next to Hungarian and English: all texts, word pairs, the bone quiz and its example file. Four buttons at the top (HU, EN, RO, DE) choose the language, and the browser remembers it.
+- `tests/languages.test.mjs` compares the four languages (same texts, numbers and sources, nothing left in English), and `tools/check-languages.cjs` looks at every tab in each of them on three widths.
 - Content security policy, and fingerprints (sha384) for the libraries that the page loads.
 
 ### Changed
+- The tabs have their own row on screens narrower than 1640 pixels, so that none is cut off in any language.
+- Simple fill-in questions from German text ask for nouns.
 - A room has two codes of 32 random digits instead of one of four letters; the second is not in the link. After three wrong codes an internet connection waits four hours. Codes no longer reach the logs.
 - "Make my questions" on the site no longer ends in an error for ordinary text: it offers Claude (copy the request, open Claude, paste the reply, the quiz starts) or simple questions at once.
 - Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.
 
 ### Fixed
+- The line "From your material" under an answer only said "From".
+- The names of the page areas for screen readers, the seconds in the ranking and the quotation marks follow the chosen language.
+- The last card of an odd list on "What is true" left an empty place beside it.
 - The full screen button disappeared where the browser refuses full screen. Now the picture fills the page there, and the button stays and leads back.
 - The percentages were missing at the end of the animation, and its text named numbers before the counters showed them.
 - Numbers and windows of the experiments change together.

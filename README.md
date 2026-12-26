@@ -1,6 +1,6 @@
 # Which lights stay on
 
-A study page: it quizzes you from your own material, brings every question back on a later day, and lets two to eight people race each other. English and Hungarian. One HTML file without a build step, and a small Cloudflare Worker for the rooms.
+A study page: it quizzes you from your own material, brings every question back on a later day, and lets two to eight people race each other. Hungarian, English, Romanian and German. One HTML file without a build step, and a small Cloudflare Worker for the rooms.
 
 ## Parts
 

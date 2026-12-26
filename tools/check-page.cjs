@@ -46,7 +46,7 @@ const at = `file://${require('node:path').resolve(__dirname, '../public/index.ht
     await p.mouse.move(box.x + 60, box.y + box.height - 60); await p.mouse.down(); await p.mouse.move(box.x + 500, box.y + box.height - 50, { steps: 5 }); await p.mouse.up();
     assert.equal(await p.evaluate(() => String(getSelection())), '');
     assert.equal(await p.textContent('#zip'), ''); assert.equal(await p.textContent('#days'), '', 'labels of other scenes are gone');
-    await p.fill('#ft', '3.4'); await p.click('#lang');
+    await p.fill('#ft', '3.4'); await p.click('#lang-hu');
     assert.equal(await p.inputValue('#ft'), '3.4'); assert.equal(await p.getAttribute('#ft', 'aria-valuetext'), '3,4 másodperc a 60-ból');
     assert.deepEqual(await p.evaluate(() => [document.title, document.documentElement.lang]), ['Melyik fény marad égve?', 'hu']);
     await shot(p, 'film-hu');
@@ -88,9 +88,9 @@ const at = `file://${require('node:path').resolve(__dirname, '../public/index.ht
 
   const small = async () => {
     const p = await open('', { viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' });
-    for (const lang of [0, 1]) {
-      for (const s of ['own', 'film', 'try', 'facts']) { await p.click(`#n-${s}`); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 360, s); if (lang && s === 'film') await shot(p, 'phone'); }
-      await p.click('#lang');
+    for (const lang of ['en', 'hu', 'ro', 'de']) {
+      await p.click(`#lang-${lang}`);
+      for (const s of ['own', 'film', 'try', 'facts']) { await p.click(`#n-${s}`); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 360, s); if (lang === 'hu' && s === 'film') await shot(p, 'phone'); }
     }
   };
 
