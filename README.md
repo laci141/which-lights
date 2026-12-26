@@ -6,7 +6,7 @@ A study page: it quizzes you from your own material, brings every question back 
 
 | Tab | What happens |
 | --- | --- |
-| Quiz me | Questions from pasted lines, Word, text or PDF files; they return after 1, 3, 7, 14 and 30 days |
+| Quiz me | Questions from pasted lines, Word, text, PDF or EPUB files and photos; they return after 1, 3, 7, 14 and 30 days |
 | Race | Two to eight players answer the same questions at the same time; every right answer lights a lamp in their tower |
 | Animation | One minute about two students and what they still know a week later |
 | Try the methods, What is true | Small experiments, and study methods sorted by how well they are supported, with sources |
@@ -17,7 +17,9 @@ One line for each question: `question = answer`. For a race, wrong answers may f
 
 ## What can be uploaded
 
-Works: Word `.docx`, PDF with selectable text, `.txt`, `.md`, `.csv`. Photos (`.jpg`, `.png`, `.webp`) are read only where the page runs inside Claude. Does not work: old `.doc`, scanned PDFs without text, PDFs with a password, PowerPoint, Excel, HEIC, sound and video.
+Works: Word `.docx`, PDF, scanned PDF, EPUB, `.txt`, `.md`, `.csv`, and photos of printed pages (`.jpg`, `.png`, `.webp`). Does not work: old `.doc`, Kindle books, books with copy protection, PDFs with a password, handwriting, PowerPoint, Excel, HEIC, sound and video.
+
+One quiz uses up to 60,000 characters. From a longer file you choose pages or chapters, and the page offers the next part afterwards. Pictures of text are read in the browser with [Tesseract.js](https://github.com/naptha/tesseract.js) in English, Hungarian, Romanian or German; the file is not uploaded. Inside Claude, Claude looks at the pages itself.
 
 Files to try are in [`public/examples`](public/examples). The text, Word and PDF files were made for this project. `human-skeleton.jpg` is a copy of [Human skeleton front en.svg](https://commons.wikimedia.org/wiki/File:Human_skeleton_front_en.svg) by LadyofHats (Mariana Ruiz Villarreal), public domain.
 
@@ -43,9 +45,10 @@ npm test
 node tools/check-page.cjs
 node tools/check-race.cjs
 node tools/check-rooms.cjs
+node tools/check-files.cjs
 ```
 
-The first tests the rules, the second the page, the third plays a race with eight browsers and the fourth looks at the list of public rooms, both against `npm start`. The last three need Playwright.
+The first tests the rules, the second the page, the third plays a race with eight browsers the fourth looks at the list of public rooms and the fifth adds long and scanned files, these three against `npm start`. The last four need Playwright.
 
 ## Deploy
 

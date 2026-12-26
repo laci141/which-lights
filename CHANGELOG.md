@@ -12,6 +12,9 @@
 - `tools/check-page.cjs` checks the page without a server in a real browser.
 - "What can I upload?" on the page, with free files to try: text, Word, PDF and a picture.
 - Public rooms: the host can tick "Public room", and the Race tab lists these rooms with their number of players. Rooms stay private otherwise. `tools/check-rooms.cjs` checks it.
+- Long files: choose pages or chapters of a PDF, Word, EPUB or text file; the next part is offered afterwards.
+- EPUB books without copy protection.
+- Scanned PDFs and photos of printed pages are read on the reader's own device, in four languages. `tools/check-files.cjs` checks long and scanned files.
 
 ### Changed
 - Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.

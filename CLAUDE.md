@@ -9,4 +9,5 @@
 - After changes to the page: `node tools/check-page.cjs`. In the animation the text may name a number only while the counters show it (`SPLIT`).
 - After changes to the race: `npm start`, then `node tools/check-race.cjs` and `node tools/check-rooms.cjs`.
 - Rooms are private unless the host ticks "Public room". `Lobby` holds the public ones; it may show only what `notice()` returns.
+- Files: `addText` puts a short text into the box, a longer one becomes `book` with units (pages or chapters). Scans are read with Tesseract on the site; on claude.ai they go to Claude as pictures, because the page may not fetch language files there. After changes: `node tools/check-files.cjs`.
 - The repository is public: no private data. `.claude/` and `PROMPT.md` stay out of commits.

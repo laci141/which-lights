@@ -120,6 +120,7 @@ body.live header{display:none}body.live main{padding-top:12px}body.live main.rac
 @keyframes pen{to{transform:translate(-9px,2px)}}
 @keyframes page{0%,55%{transform:scaleX(1)}85%,100%{transform:scaleX(-1)}}
 .set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,226,180,.18)}.tick{display:flex;gap:12px;align-items:center;min-height:44px;margin-top:12px;cursor:pointer}.tick input{width:22px;height:22px;flex:none;accent-color:#ee8a45}
+.book{margin-block:16px;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,214,133,.45)}.book h3{margin:0;overflow-wrap:anywhere}.picks{display:grid;gap:10px;margin-block:12px}.picks label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}.picks select{width:100%;min-width:0;text-overflow:ellipsis}
 .set div{flex:1 1 180px;overflow-wrap:anywhere}
 .group{margin-top:40px}
 .tag{display:inline-block;font-weight:600;font-size:15px;padding:3px 10px;border-radius:8px;margin-bottom:10px;color:#2f1a0f;background:var(--mint)}
@@ -211,14 +212,15 @@ en:{
   matL:'Study material', pick:'Add files or photos', cnt:'Questions', make:'Make my questions', stop:'Stop', thinking:'Claude is reading your material and writing questions. This can take a minute.',
   privacy:'Your material is sent to Claude and counts toward your own Claude usage. This browser saves the questions, not the material. They do not move to other devices.',
   files:n=>n+(n===1?' photo added':' photos added'), noPhotos:'Remove photos', reading:'Reading the file…', cut:'The material was long, so only the first part is used.',
-  err:{empty:'Add some material first.', type:'This file type is not supported. Use Word (.docx), text, PDF, JPG, PNG or WebP.', doc:'This is an old Word file. Save it as .docx in Word, then add it again.', scan:'This PDF has no readable text. Add photos of its pages instead.', read:'The file could not be read. Try pasting the text.', photo:'Photos cannot be used in this view. Paste the text instead.', noLines:'No line such as "question = answer" was found. Use the button above to let Claude write them.', photoSite:'Photos cannot be read here. Send them to Claude together with the copied request, and paste the reply below.', off:'Claude is not available in this view. You can still paste lines like "question = answer" and be quizzed on those.', limit:'Claude is busy or your usage limit is reached. Try again later.', fail:'The questions could not be made. Try again, or use a shorter part of the material.'},
+  err:{empty:'Add some material first.', type:'This file type is not supported. Use Word (.docx), PDF, EPUB, text, JPG, PNG or WebP.', drm:'This e-book has copy protection, so its text cannot be read.', locked:'This PDF has a password. Save a copy without it, then add that.', noText:'No printed text was found in the picture. Check the language, or take a sharper photo.', ocr:'The pages could not be read. Check your internet and try again.', doc:'This is an old Word file. Save it as .docx in Word, then add it again.', scan:'This is a scanned PDF, and Claude is not available here to look at its pages.', read:'The file could not be read. Try pasting the text.', photo:'Photos cannot be used in this view. Paste the text instead.', noLines:'No line such as "question = answer" was found. Use the button above to let Claude write them.', off:'Claude is not available in this view. You can still paste lines like "question = answer" and be quizzed on those.', limit:'Claude is busy or your usage limit is reached. Try again later.', fail:'The questions could not be made. Try again, or use a shorter part of the material.'},
   qOf:(a,b)=>`Question ${a} of ${b}`, yourA:'Your answer', see:'Show the answer', good:'Answer', from:'From your material', knew:'I knew it', missed:'I missed it', hint:'Compare them honestly. A near miss is still worth another round.',
   sumH:(k,n)=>`${k} of ${n} lamps are lit`, lampN:'One lamp is one correct answer.', missedGo:'Ask the missed ones again', all:'Ask everything again', other:'Use other material', tomorrow:'', lastT:'Last round', nowT:'This round', firstT:'No round yet', cont:'Continue my saved questions',
   top:['Quiz me','Animation','Try the methods','What is true'], saved:'Your saved sets', dueN:n=>n===1?'1 question due today':`${n} questions due today`, nextIn:d=>d===1?'Next round tomorrow':`Next round in ${d} days`,
   askDue:'Ask me', askAll:'Ask anyway', del:'Delete', sure:'Really delete?', addH:'Add new material', sample:'Try it with human bones',
   check2:'Let Claude check my answer', checking:'Claude is checking…', checkErr:'Claude could not check it now. Compare the two answers yourself.',
-  full:'Full screen', small:'Exit full screen', matN:'Questions,', pickSite:'Add files', upH:'What can I upload?', upNoH:'Does not work:', upNo:'old Word files (.doc), scanned PDFs without text, PDFs with a password, PowerPoint, Excel, iPhone photos in HEIC, sound and video.', upMax:'You can add several files together. The first 60,000 characters are used, about 25 pages. Upload only what you are allowed to use, and leave out personal data of others.', exFiles:'Free files to try:',
-  upYes:site=>['<b>Word:</b> .docx', '<b>PDF:</b> when its text can be selected', '<b>Text:</b> .txt, .md, .csv, or simply pasted', site?'<b>Photos:</b> not here. Send them to Claude together with the copied request, and paste the reply back.':'<b>Photos and pictures:</b> .jpg, .png, .webp with readable text'],
+  full:'Full screen', small:'Exit full screen', matN:'Questions,', from:'From', to:'To', take:'Use this part', shut:'Close this book', pageN:n=>`Page ${n}`, bookP:(n, p)=>`${n} ${p ? 'pages' : 'parts'}. Choose what you study now.`, bookFit:'About 25 pages fit in one quiz; the rest stays for the next one.', scanP:'This is a scanned book, so its pages are read from the picture first, about 2 to 5 seconds each. That happens on your device; the book is not sent anywhere.', scanC:n=>`This is a scanned book. Claude can look at ${n} pages at a time.`, took:(a, b, p)=>`${p ? (a === b ? 'Page' : 'Pages') : (a === b ? 'Part' : 'Parts')} ${a}${a === b ? '' : '–' + b} ${a === b ? 'is' : 'are'} ready.`, chars:n=>`${n.toLocaleString('en')} characters.`, fitted:'The rest can follow next.', thenCopy:'Now copy the request, send it to Claude, and paste the reply into the box above.', thenMake:'Now press “Make my questions”.', jobN:(n, of)=>`Reading pages: ${n} of ${of}`, ocr:'Language', langs:{eng:'English', hun:'Hungarian', ron:'Romanian', deu:'German'}, ocrP:'For photos and scanned books, set the language of the text:',
+  upH:'What can I upload?', upNoH:'Does not work:', upNo:'old Word files (.doc), Kindle books (.mobi, .azw), books with copy protection, PDFs with a password, handwriting, PowerPoint, Excel, iPhone photos in HEIC, sound and video.', upMax:'A whole book is fine: you choose the pages or chapters. One quiz uses up to 60,000 characters, about 25 pages. Upload only what you are allowed to use, and leave out personal data of others.', exFiles:'Free files to try:',
+  upYes:site=>['<b>Word:</b> .docx', '<b>PDF:</b> also long ones and scanned books', '<b>E-book:</b> .epub without copy protection', '<b>Text:</b> .txt, .md, .csv, or simply pasted', '<b>Photos of printed pages:</b> .jpg, .png, .webp'+(site?', read on your device':'')],
   files4:[['human-bones.txt',['Text: human bones, 8 questions','works at once, no Claude needed']],['https://www.nasa.gov/sites/default/files/files/Our_Solar_System_Lithograph.pdf',['PDF: our solar system','by NASA, 2 pages, from 2013, so its number of moons is out of date']],['human-skeleton.jpg',['Picture: human skeleton with names','by LadyofHats, public domain']],['emberi-csontok.docx',['Word: human bones, in Hungarian','made for this page']]], copyQ:'Copy questions', copied:'Copied', reqB:'Copy the request for Claude', challenge:'Race others with these',
   siteP:'Add lines such as "question = answer", pasted or as a file, and get quizzed on them. Claude can write them: paste your notes below, copy the request, send it in any Claude chat, and paste the reply back here.', sitePriv:'The questions stay in this browser and do not move to other devices.',
   race:'Race', raceH:'Race your friends', raceP:'Two to eight players get the same questions at the same time, each on their own phone or computer. Every right answer lights a lamp in your tower.', meL:'Your name', newRace:'Start a room', setL:'Questions', openB:'Open the room', joinH:'Join with a code', joinB:'Join', codeL:'Room code', racePriv:'Names and questions go to the room on the server. They are deleted about ten minutes after everybody has left.',
@@ -291,14 +293,15 @@ hu:{
   matL:'Tananyag', pick:'Fájl vagy fotó feltöltése', cnt:'Kérdések', make:'Készíts kérdéseket', stop:'Leállítás', thinking:'Claude olvassa az anyagodat, és írja a kérdéseket. Ez akár egy percig is tarthat.',
   privacy:'Az anyagodat Claude kapja meg, és a saját Claude-keretedből megy. Ez a böngésző a kérdéseket menti el, az anyagot nem. Más eszközre nem kerülnek át.',
   files:n=>n+' fotó hozzáadva', noPhotos:'Fotók törlése', reading:'Fájl beolvasása…', cut:'Hosszú volt az anyag, ezért csak az első részét használom.',
-  err:{empty:'Előbb adj meg tananyagot.', type:'Ezt a fájltípust nem ismerem. Használj Wordöt (.docx), szöveget, PDF-et, JPG-t, PNG-t vagy WebP-t.', doc:'Ez régi Word-fájl. Mentsd el a Wordben .docx formátumban, és töltsd fel újra.', scan:'Ebben a PDF-ben nincs olvasható szöveg. Tölts fel inkább fotókat az oldalakról.', read:'Nem sikerült beolvasni a fájlt. Próbáld bemásolni a szöveget.', photo:'Ebben a nézetben nem használható fotó. Másold be inkább a szöveget.', noLines:'Nem találtam „kérdés = válasz” sort. A fenti gombbal Claude megírhatja őket.', photoSite:'Fotót itt nem tudok olvasni. Küldd el Claude-nak a kimásolt kéréssel együtt, és a választ illeszd be ide.', off:'Claude ebben a nézetben nem elérhető. Így is bemásolhatsz „kérdés = válasz” sorokat, és azokból kikérdezlek.', limit:'Claude most túlterhelt, vagy elfogyott a kereted. Próbáld meg később.', fail:'Nem sikerült kérdéseket készíteni. Próbáld újra, vagy adj meg rövidebb részt.'},
+  err:{empty:'Előbb adj meg tananyagot.', type:'Ezt a fájltípust nem ismerem. Használj Wordöt (.docx), PDF-et, EPUB-ot, szöveget, JPG-t, PNG-t vagy WebP-t.', drm:'Ezen az e-könyvön másolásvédelem van, ezért nem tudom kiolvasni a szövegét.', locked:'Ez a PDF jelszavas. Mentsd el jelszó nélkül, és azt töltsd fel.', noText:'Nem találtam nyomtatott szöveget a képen. Nézd meg a nyelvet, vagy készíts élesebb fotót.', ocr:'Nem sikerült leolvasni az oldalakat. Nézd meg az internetet, és próbáld újra.', doc:'Ez régi Word-fájl. Mentsd el a Wordben .docx formátumban, és töltsd fel újra.', scan:'Ez beszkennelt PDF, és Claude ebben a nézetben nem elérhető, hogy megnézze az oldalait.', read:'Nem sikerült beolvasni a fájlt. Próbáld bemásolni a szöveget.', photo:'Ebben a nézetben nem használható fotó. Másold be inkább a szöveget.', noLines:'Nem találtam „kérdés = válasz” sort. A fenti gombbal Claude megírhatja őket.', off:'Claude ebben a nézetben nem elérhető. Így is bemásolhatsz „kérdés = válasz” sorokat, és azokból kikérdezlek.', limit:'Claude most túlterhelt, vagy elfogyott a kereted. Próbáld meg később.', fail:'Nem sikerült kérdéseket készíteni. Próbáld újra, vagy adj meg rövidebb részt.'},
   qOf:(a,b)=>`${a}. kérdés, összesen ${b}`, yourA:'A válaszod', see:'Mutasd a választ', good:'Válasz', from:'Az anyagodból', knew:'Tudtam', missed:'Nem tudtam', hint:'Hasonlítsd össze őszintén. Ha csak majdnem jó, megér még egy kört.',
   sumH:(k,n)=>`${n} lámpából ${k} ég`, lampN:'Egy lámpa egy helyes válasz.', missedGo:'Kérdezd újra, amit nem tudtam', all:'Kérdezz ki mindent újra', other:'Másik anyag', tomorrow:'', lastT:'Előző kör', nowT:'Mostani kör', firstT:'Még nem volt kör', cont:'Folytatom a mentett kérdéseket',
   top:['Kikérdezés','Animáció','Próbáld ki','Mi igaz?'], saved:'Mentett anyagaid', dueN:n=>`Ma ${n} kérdés esedékes`, nextIn:d=>d===1?'Következő kör holnap':`Következő kör ${d} nap múlva`,
   askDue:'Kérdezz ki', askAll:'Kérdezz ki most is', del:'Törlés', sure:'Biztosan törlöd?', addH:'Új anyag hozzáadása', sample:'Kipróbálom az emberi csontokkal',
   check2:'Claude nézze meg a válaszom', checking:'Claude ellenőrzi…', checkErr:'Claude most nem tudta ellenőrizni. Hasonlítsd össze te a két választ.',
-  full:'Teljes képernyő', small:'Kilépés a teljes képernyőből', matN:'Kérdések,', pickSite:'Fájl feltöltése', upH:'Mit lehet feltölteni?', upNoH:'Nem működik:', upNo:'régi Word-fájl (.doc), szöveg nélküli szkennelt PDF, jelszavas PDF, PowerPoint, Excel, iPhone-os HEIC fotó, hang és videó.', upMax:'Több fájlt is hozzáadhatsz egyszerre. Az első 60 000 karaktert használom, ez nagyjából 25 oldal. Csak olyat tölts fel, amit szabad használnod, és mások személyes adatait hagyd ki.', exFiles:'Szabadon használható próbafájlok:',
-  upYes:site=>['<b>Word:</b> .docx', '<b>PDF:</b> ha a szövege kijelölhető', '<b>Szöveg:</b> .txt, .md, .csv, vagy egyszerűen bemásolva', site?'<b>Fotó:</b> itt nem. Küldd el Claude-nak a kimásolt kéréssel együtt, és a választ illeszd be ide.':'<b>Fotó és kép:</b> .jpg, .png, .webp, olvasható szöveggel'],
+  full:'Teljes képernyő', small:'Kilépés a teljes képernyőből', matN:'Kérdések,', from:'Ettől', to:'Eddig', take:'Ezt a részt kérem', shut:'Könyv bezárása', pageN:n=>`${n}. oldal`, bookP:(n, p)=>`${n} ${p ? 'oldal' : 'rész'}. Válaszd ki, mit tanulsz most.`, bookFit:'Egy kikérdezésbe nagyjából 25 oldal fér, a többi marad a következőre.', scanP:'Ez beszkennelt könyv, ezért előbb a képről olvasom le a szöveget, oldalanként nagyjából 2–5 másodperc alatt. Ez a te gépeden történik, a könyvet nem küldöm el sehova.', scanC:n=>`Ez beszkennelt könyv. Claude egyszerre ${n} oldalt tud megnézni.`, took:(a, b, p)=>`Kész: ${a}${a === b ? '' : '–' + b}. ${p ? 'oldal' : 'rész'}.`, chars:n=>`${n.toLocaleString('hu')} karakter.`, fitted:'A többi jöhet utána.', thenCopy:'Most másold ki a kérést, küldd el Claude-nak, és a választ illeszd be a fenti mezőbe.', thenMake:'Most nyomd meg a „Készíts kérdéseket” gombot.', jobN:(n, of)=>`Oldalak olvasása: ${n} / ${of}`, ocr:'Nyelv', langs:{eng:'angol', hun:'magyar', ron:'román', deu:'német'}, ocrP:'Fotóhoz és beszkennelt könyvhöz állítsd be a szöveg nyelvét:',
+  upH:'Mit lehet feltölteni?', upNoH:'Nem működik:', upNo:'régi Word-fájl (.doc), Kindle-könyv (.mobi, .azw), másolásvédett könyv, jelszavas PDF, kézírás, PowerPoint, Excel, iPhone-os HEIC fotó, hang és videó.', upMax:'Egész könyv is mehet: te választod ki az oldalakat vagy a fejezetet. Egy kikérdezésbe legfeljebb 60 000 karakter fér, ez nagyjából 25 oldal. Csak olyat tölts fel, amit szabad használnod, és mások személyes adatait hagyd ki.', exFiles:'Szabadon használható próbafájlok:',
+  upYes:site=>['<b>Word:</b> .docx', '<b>PDF:</b> hosszú és beszkennelt könyv is', '<b>E-könyv:</b> .epub, ha nincs rajta másolásvédelem', '<b>Szöveg:</b> .txt, .md, .csv, vagy egyszerűen bemásolva', '<b>Fotó nyomtatott oldalról:</b> .jpg, .png, .webp'+(site?', a te gépeden olvasom le':'')],
   files4:[['emberi-csontok.txt',['Szöveg: emberi csontok, 8 kérdés','rögtön működik, Claude nélkül']],['emberi-csontok.docx',['Word: emberi csontok','ehhez a laphoz készült']],['emberi-csontok.pdf',['PDF: emberi csontok','ugyanaz PDF-ben']],['https://www.nasa.gov/sites/default/files/files/Our_Solar_System_Lithograph.pdf',['PDF: a Naprendszer, angolul','a NASA-tól, 2 oldal, 2013-as, ezért a holdak száma már elavult']],['human-skeleton.jpg',['Kép: emberi csontváz angol nevekkel','LadyofHats rajza, közkincs']]], copyQ:'Kérdések másolása', copied:'Másolva', reqB:'Kérés másolása Claude-nak', challenge:'Versenyezz ezekből másokkal',
   siteP:'Adj meg „kérdés = válasz” sorokat bemásolva vagy fájlból, és kikérdezlek belőlük. Claude is megírhatja őket: másold be alulra a jegyzeted, másold ki a kérést, küldd el bármelyik Claude-beszélgetésben, a választ pedig illeszd be ide.', sitePriv:'A kérdések ebben a böngészőben maradnak, más eszközre nem kerülnek át.',
   race:'Verseny', raceH:'Versenyezz a barátaiddal', raceP:'Kettőtől nyolc játékosig mindenki ugyanazt a kérdést kapja egyszerre, a saját telefonján vagy gépén. Minden helyes válasz lámpát gyújt a tornyodban.', meL:'A neved', newRace:'Nyiss szobát', setL:'Kérdések', openB:'Szoba nyitása', joinH:'Belépés kóddal', joinB:'Belépek', codeL:'Szobakód', racePriv:'A nevek és a kérdések a szerveren lévő szobába kerülnek. Nagyjából tíz perccel azután törlődnek, hogy mindenki kilépett.',
@@ -334,10 +337,10 @@ hu:{
 }};
 
 // ---------- state ----------
-const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:'', pub:false, rooms:null};
+const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:'', ocr:'', pub:false, rooms:null};
 const t = () => T[S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({lang:S.lang, deck:S.deck, sets:S.sets, me:S.me})); } catch {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({lang:S.lang, deck:S.deck, sets:S.sets, me:S.me, ocr:S.ocr})); } catch {} };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let timer = 0;
 const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
@@ -641,33 +644,151 @@ const MAX = 60000, HOME = 'https://which-lights.laszlokasa6.workers.dev/';
 let ask = null, asking = Promise.resolve(), photos = [], ctl = null, reading = false;
 const drawOwn = () => { if (S.step === 'own') render(); };
 const script = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.append(e); });
-const pdfText = async file => {
-  const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+// A file that is too long for one quiz becomes a book: units (pages, chapters or pieces) of which a part is taken at a time
+let book = null, job = null;
+const tidy = s => s.replace(/\r/g, '').replace(/(\p{Ll})[-\u00ad]\n(\p{Ll})/gu, '$1$2').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const pieces = (text, title = '', size = 6000) => {
+  const out = []; let rest = text;
+  while (rest.length > size * 1.3) { // cut at the end of a paragraph, a sentence or a word, whichever comes first
+    const cut = [/\n(?=[^\n]*$)/, /[.!?…]\s(?=[^.!?…]*$)/, /\s(?=\S*$)/].map(x => rest.slice(0, size).search(x) + 1).find(n => n > size / 2) || size;
+    out.push(rest.slice(0, cut)); rest = rest.slice(cut);
+  }
+  if (rest.trim()) out.push(rest);
+  return out.map((t, n) => ({title:(title ? title + (n ? ` (${n + 1})` : '') : t.trim().split('\n')[0]).slice(0, 60), text:async () => t}));
+};
+// Adds a short text as it is; a long one becomes a book
+const addText = (name, text, units, pages = false) => {
+  if (text.length <= MAX) S.mat = (S.mat + '\n' + text).trim(); else book = {name, units:units(), pages, scan:false, from:0, to:Infinity};
+};
+const pdf = async file => {
+  const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', name = file.name.replace(/\.[^.]+$/, '');
   if (!window.pdfjsLib) await script(base + 'pdf.min.js');
   pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
-  const doc = await pdfjsLib.getDocument({data:await file.arrayBuffer(), isEvalSupported:false}).promise;
-  let out = '';
-  for (let n = 1; n <= doc.numPages && out.length < MAX; n++) out += (await (await doc.getPage(n)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join('') + '\n';
+  const doc = await pdfjsLib.getDocument({data:await file.arrayBuffer(), isEvalSupported:false}).promise, kept = {};
+  const text = async n => kept[n] ??= tidy((await (await doc.getPage(n)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join(''));
+  let out = '', n = 1;
+  for (; n <= doc.numPages && out.length <= MAX; n++) out += await text(n) + '\n';
+  const scan = out.trim().length < 40 * (n - 1);
+  if (scan && !online && !ask) { if (out.trim().length < 40) S.msg = 'scan'; else addText(name, out, () => pieces(out)); return; }
+  if (!scan && out.length <= MAX) return addText(name, out);
+  const titles = {};
+  try { for (const o of await doc.getOutline() || []) { const d = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; if (d) titles[await doc.getPageIndex(d[0])] ??= o.title.trim().slice(0, 60); } } catch { /* pages without chapter names */ }
+  const picture = async n => {
+    const page = await doc.getPage(n), view = page.getViewport({scale:1}), c = document.createElement('canvas'), v = page.getViewport({scale:(ask ? 1300 : 1700) / view.width});
+    c.width = v.width; c.height = v.height;
+    await page.render({canvasContext:c.getContext('2d'), viewport:v, intent:'print'}).promise; // "print" also draws while the tab is in the background
+    page.cleanup(); return c;
+  };
+  const most = scan && !online ? (await ask.limits().catch(() => null))?.images?.maxCount || 0 : Infinity;
+  if (!most) { S.msg = 'scan'; return; }
+  book = {name, pages:true, scan, most, from:0, to:scan ? Math.min(10, most) - 1 : Infinity, units:Array.from({length:doc.numPages}, (_, i) => ({title:titles[i] || '', text:() => text(i + 1), picture:() => picture(i + 1)}))};
+};
+// Text of a parsed page with its line breaks, cut at the headings
+const BLOCK = /^(p|div|li|tr|br|h[1-6]|blockquote|section|article|table|ul|ol|dt|dd|pre|figcaption)$/i;
+const sections = (root, cutAt) => {
+  const out = [{title:'', text:''}];
+  const walk = n => {
+    if (n.nodeType === 3) { out.at(-1).text += n.data.replace(/\s+/g, ' '); return; }
+    if (n.nodeType !== 1 || /^(script|style|svg|head)$/i.test(n.localName)) return;
+    if (cutAt?.test(n.localName) && n.textContent.trim()) out.push({title:n.textContent.replace(/\s+/g, ' ').trim(), text:''});
+    n.childNodes.forEach(walk); if (BLOCK.test(n.localName)) out.at(-1).text += '\n';
+  };
+  walk(root); return out.map(o => ({title:o.title, text:tidy(o.text)})).filter(o => o.text);
+};
+const word = async file => {
+  if (!window.mammoth) await script('https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js');
+  const arrayBuffer = await file.arrayBuffer(), text = (await mammoth.extractRawText({arrayBuffer})).value.replace(/\n{2,}/g, '\n').trim(), name = file.name.replace(/\.[^.]+$/, '');
+  if (!text) { S.msg = 'read'; return; }
+  if (text.length <= MAX) return addText(name, text);
+  const html = (await mammoth.convertToHtml({arrayBuffer}, {convertImage:mammoth.images.imgElement(async () => ({src:''}))})).value;
+  addText(name, text, () => sections(new DOMParser().parseFromString(html, 'text/html').body, /^h[12]$/i).flatMap(o => pieces(o.text, o.title, 20000)));
+};
+const epub = async file => {
+  if (!window.JSZip) await script('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  const zip = await JSZip.loadAsync(await file.arrayBuffer()), xml = async path => new DOMParser().parseFromString(await zip.file(path).async('string'), 'application/xml'), all = (d, name) => [...d.getElementsByTagNameNS('*', name)];
+  const at = (base, href) => decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1));
+  const opf = all(await xml('META-INF/container.xml'), 'rootfile')[0].getAttribute('full-path'), pack = await xml(opf);
+  const items = Object.fromEntries(all(pack, 'item').map(i => [i.getAttribute('id'), at(opf, i.getAttribute('href'))])), order = all(pack, 'itemref').map(i => items[i.getAttribute('idref')]).filter(p => p && zip.file(p));
+  // Fonts may be scrambled in a free book; scrambled chapters mean copy protection
+  if (zip.file('META-INF/encryption.xml')) { const locked = all(await xml('META-INF/encryption.xml'), 'CipherReference').map(c => decodeURIComponent(c.getAttribute('URI'))); if (order.some(p => locked.includes(p))) { S.msg = 'drm'; return; } }
+  const list = [];
+  for (const path of order) {
+    const src = await zip.file(path).async('string'); let d = new DOMParser().parseFromString(src, 'application/xhtml+xml');
+    if (d.getElementsByTagName('parsererror').length) d = new DOMParser().parseFromString(src.replace(/<(title|script|style|a|div|span|p|i|b)(\s[^<>]*)?\/>/gi, '<$1$2></$1>'), 'text/html');
+    const [first, ...more] = sections(d.querySelector('body') || d.documentElement, /^h[12]$/i);
+    if (first) list.push(first, ...more);
+  }
+  const units = list.flatMap(o => pieces(o.text, o.title, 20000)), text = list.map(o => o.text).join('\n\n'), name = all(pack, 'title')[0]?.textContent.trim() || file.name.replace(/\.[^.]+$/, '');
+  if (text.length < 40) { S.msg = 'read'; return; }
+  S.name = name.slice(0, 60); addText(name, text, () => units);
+};
+// Reads printed text from pictures on this device. Several pages are read at once where the device has room for it.
+const readPictures = async (pictures, enough = () => false) => {
+  const mine = job = {n:0, of:pictures.length, stop:false}, out = []; drawOwn();
+  if (!window.Tesseract) await script('https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js');
+  let next = 0;
+  const reader = () => Tesseract.createWorker(S.ocr, 1, {errorHandler() {}}), more = () => next < pictures.length && !mine.stop && !enough(out);
+  const read = async made => {
+    const w = await made;
+    try { while (more()) { const i = next++, {data} = await w.recognize(await pictures[i]()); out[i] = data.confidence < 50 ? '' : tidy(data.text).replace(/\n\W{0,3}\d{1,4}\W{0,3}$/, ''); mine.n++; if ($('job')) $('job').textContent = t().jobN(mine.n, mine.of); } }
+    finally { await w.terminate(); }
+  };
+  try {
+    const first = await reader(), cores = navigator.hardwareConcurrency || 2; // the first one also brings the language, the others find it in the cache
+    await Promise.all([first, ...Array.from({length:Math.min(pictures.length, cores > 6 ? 4 : cores > 3 ? 3 : 1) - 1}, reader)].map(read));
+  } finally { job = null; }
   return out;
 };
-const wordText = async file => {
-  if (!window.mammoth) await script('https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js');
-  return (await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value.replace(/\n{2,}/g, '\n');
+const shrink = async file => { const b = await createImageBitmap(file), k = Math.min(1, 2600 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close(); return c; };
+const takePart = async () => {
+  const b = book, from = b.from, last = Math.min(Math.max(b.to, from), b.units.length - 1, from + (b.most || Infinity) - 1);
+  reading = true; S.msg = ''; b.took = null; drawOwn();
+  try {
+    let end = from - 1, out = '';
+    if (b.scan && !online) { // here Claude looks at the pages itself
+      const got = []; for (let n = from; n <= last; n++) got.push(await new Promise(async ok => (await b.units[n].picture()).toBlob(ok, 'image/jpeg', .82)));
+      photos = got; end = last; S.mat = '';
+    } else {
+      if (b.scan) {
+        const todo = b.units.slice(from, last + 1).filter(u => u.read === undefined);
+        const got = todo.length ? await readPictures(todo.map(u => u.picture), list => list.reduce((n, x) => n + (x?.length || 0), 0) > MAX) : [];
+        todo.forEach((u, i) => { if (got[i] !== undefined) u.read = got[i]; });
+        if (book !== b) return; // closed meanwhile
+      }
+      for (let n = from; n <= last; n++) { const x = b.scan ? b.units[n].read : await b.units[n].text(); if (x === undefined || out && out.length + x.length > MAX) break; out += x + '\n\n'; end = n; }
+      if (end < from || !out.trim()) { S.msg = end < from ? '' : 'noText'; if (end >= from && end + 1 < b.units.length) b.from = end + 1; return; }
+      S.mat = out.trim(); photos = [];
+    }
+    b.took = {from, end, size:S.mat.length, all:end === last};
+    S.name = `${b.name.slice(0, 45)} · ${from + 1}${end > from ? '–' + (end + 1) : ''}`;
+    if (end + 1 < b.units.length) { const span = b.to - from; b.from = end + 1; if (b.scan) b.to = Math.min(b.from + span, b.units.length - 1); }
+  } catch { S.msg = b.scan ? 'ocr' : 'read'; }
+  finally { reading = false; drawOwn(); }
 };
+const bookBox = x => {
+  const b = book, name = i => esc((b.pages ? x.pageN(i + 1) : i + 1 + '.') + (b.units[i].title ? ' ' + b.units[i].title : '')), pick = (id, v) => `<label for="${id}">${x[id]} <select id="${id}">${b.units.map((_, i) => `<option value="${i}" ${i === Math.min(v, b.units.length - 1) ? 'selected' : ''}>${name(i)}</option>`).join('')}</select></label>`, k = b.took;
+  return `<section class="book" aria-label="${esc(b.name)}"><h3>${esc(b.name)}</h3><p>${x.bookP(b.units.length, b.pages)} ${b.scan ? online ? x.scanP : x.scanC(b.most) : x.bookFit}</p><div class="picks">${pick('from', b.from)}${pick('to', b.to)}${b.scan && online ? langPick(x) : ''}</div>
+      <div class="row"><button type="button" id="take" ${reading ? 'disabled' : ''}>${x.take}</button><button type="button" id="shut">${x.shut}</button></div>
+      ${k ? `<p role="status"><b>${x.took(k.from + 1, k.end + 1, b.pages)}</b> ${photos.length ? '' : x.chars(k.size)} ${k.all ? '' : x.fitted} ${online ? x.thenCopy : x.thenMake}</p>${online ? `<div class="row"><button type="button" class="main" id="request2">${S.copied === 'request' ? x.copied : x.reqB}</button></div>` : ''}` : ''}</section>`;
+};
+const langPick = x => `<label for="ocr">${x.ocr} <select id="ocr">${Object.entries(x.langs).map(([k, v]) => `<option value="${k}" ${k === S.ocr ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
 const addFiles = async list => {
   reading = true; S.msg = ''; drawOwn();
   await asking; // Claude can take a few seconds to become available after load
+  const seen = [];
   for (const f of list) {
     S.name = S.name || f.name.replace(/\.[^.]+$/, '');
     try {
-      if (/^image\/(jpeg|png|webp)$/.test(f.type)) { const c = ask && await ask.limits().catch(() => null); if (c?.images) photos = [...photos, f].slice(0, c.images.maxCount); else S.msg = online ? 'photoSite' : 'photo'; }
-      else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const x = await pdfText(f); if (x.trim().length < 40) S.msg = 'scan'; else S.mat = (S.mat + '\n' + x).trim(); }
-      else if (/\.docx$/i.test(f.name)) { const x = await wordText(f); if (x.trim()) S.mat = (S.mat + '\n' + x).trim(); else S.msg = 'read'; }
+      if (/^image\/(jpeg|png|webp)$/.test(f.type)) { const c = ask && await ask.limits().catch(() => null); if (c?.images) photos = [...photos, f].slice(0, c.images.maxCount); else if (online) seen.push(f); else S.msg = 'photo'; }
+      else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) await pdf(f);
+      else if (/\.docx$/i.test(f.name)) await word(f);
+      else if (/\.epub$/i.test(f.name)) await epub(f);
       else if (/\.doc$/i.test(f.name)) S.msg = 'doc';
-      else if (/^text\//.test(f.type) || /\.(txt|md|csv)$/i.test(f.name)) S.mat = (S.mat + '\n' + await f.text()).trim();
+      else if (/^text\//.test(f.type) || /\.(txt|md|csv)$/i.test(f.name)) { const x = (await f.text()).trim(); addText(f.name.replace(/\.[^.]+$/, ''), x, () => pieces(x)); }
       else S.msg = 'type';
-    } catch { S.msg = 'read'; }
+    } catch (e) { S.msg = e?.name === 'PasswordException' ? 'locked' : 'read'; }
   }
+  if (seen.length) try { const x = (await readPictures(seen.map(f => () => shrink(f)))).filter(Boolean).join('\n\n'); if (x) S.mat = (S.mat + '\n' + x).trim(); else S.msg = 'noText'; } catch { S.msg = 'ocr'; }
   reading = false; drawOwn();
 };
 const flat = s => norm(String(s)).replace(/\s+/g, ' ');
@@ -767,10 +888,11 @@ const PANEL = {
     if (ctl) return `<h2>${x.ownH}</h2><p aria-live="polite">${x.thinking}</p><div class="row"><button type="button" id="stop">${x.stop}</button></div>`;
     if (!o) return `<h2>${x.ownH}</h2>${S.sets.length ? `<h3 style="margin:18px 0 10px">${x.saved}</h3>${S.sets.map(s => { const n = s.list.filter(isDue).length; return `<div class="set"><div><b>${esc(s.name)}</b><br><span class="note">${n ? x.dueN(n) : x.nextIn(daysTo(s))}</span></div><button type="button" id="ask-${esc(s.id)}" data-ask="${esc(s.id)}" ${n ? 'class="main"' : ''}>${n ? x.askDue : x.askAll}</button><button type="button" id="cp-${esc(s.id)}" data-copy="${esc(s.id)}">${S.copied === s.id ? x.copied : x.copyQ}</button><button type="button" id="del-${esc(s.id)}" data-del="${esc(s.id)}">${S.sure === s.id ? x.sure : x.del}</button></div>`; }).join('')}<h3 style="margin:26px 0 0">${x.addH}</h3>` : ''}<p>${online ? x.siteP : x.ownP}</p>${online ? `<div class="row"><button type="button" id="request">${S.copied === 'request' ? x.copied : x.reqB}</button></div>` : ''}
       <label for="mat"><b>${x.matL}</b></label><textarea id="mat">${esc(S.mat)}</textarea>
-      <div class="row" style="align-items:center"><span><input type="file" id="file" multiple accept=".txt,.md,.csv,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,application/pdf${online && !ask ? '' : ',image/jpeg,image/png,image/webp'}"><label class="pick" for="file">${reading ? x.reading : online ? x.pickSite : x.pick}</label></span>
+      <div class="row" style="align-items:center"><span><input type="file" id="file" multiple accept=".txt,.md,.csv,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,application/pdf,.epub,application/epub+zip,image/jpeg,image/png,image/webp" ${reading ? 'disabled' : ''}><label class="pick" for="file">${reading ? x.reading : x.pick}</label></span>
       <label for="count">${x.cnt} <select id="count">${[5, 8, 12, 20].map(n => `<option ${n === S.count ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+      ${job ? `<div class="row" style="align-items:center"><b id="job">${x.jobN(job.n, job.of)}</b><button type="button" id="stopJob">${x.stop}</button></div>` : ''}${book ? bookBox(x) : ''}
       ${photos.length ? `<div class="row" style="align-items:center"><b>${x.files(photos.length)}</b><button type="button" id="noPhotos">${x.noPhotos}</button></div>` : ''}
-      <details ${S.help ? 'open' : ''}><summary id="help">${x.upH}</summary><ul>${x.upYes(online).map(i => `<li>${i}</li>`).join('')}</ul><p><b>${x.upNoH}</b> ${x.upNo}</p><p>${x.upMax}</p><p><b>${x.exFiles}</b></p><ul>${x.files4.map(([f, d]) => `<li><a href="${f.startsWith('http') ? f : (online ? '/' : HOME) + 'examples/' + f}" target="_blank" rel="noopener" ${online && !f.startsWith('http') ? 'download' : ''}>${d[0]}</a> ${d[1]}</li>`).join('')}</ul></details>
+      <details ${S.help ? 'open' : ''}><summary id="help">${x.upH}</summary><ul>${x.upYes(online).map(i => `<li>${i}</li>`).join('')}</ul><p><b>${x.upNoH}</b> ${x.upNo}</p><p>${x.upMax}</p>${online && !(book?.scan) ? `<p>${x.ocrP}</p><div class="picks">${langPick(x)}</div>` : ''}<p><b>${x.exFiles}</b></p><ul>${x.files4.map(([f, d]) => `<li><a href="${f.startsWith('http') ? f : (online ? '/' : HOME) + 'examples/' + f}" target="_blank" rel="noopener" ${online && !f.startsWith('http') ? 'download' : ''}>${d[0]}</a> ${d[1]}</li>`).join('')}</ul></details>
       <p class="no" role="status">${S.msg ? x.err[S.msg] : S.mat.length > MAX ? x.cut : ''}</p>
       <div class="row"><button type="button" class="main" id="make" ${reading ? 'disabled' : ''}>${x.make}</button>${S.sets.length ? '' : `<button type="button" id="sample">${x.sample}</button>`}</div><p class="note">${online ? x.sitePriv : x.privacy}</p>`;
     if (o.pos >= o.queue.length) { const v = Object.values(o.known), k = v.filter(Boolean).length, due = o.list.some(isDue); return `<h2>${x.sumH(k, o.of)}</h2><p>${x.lampN} ${due ? '' : x.nextIn(daysTo(o)) + '.'}</p><div class="row">${v.includes(false) ? `<button type="button" class="main" id="missed">${x.missedGo}</button>` : ''}${online ? `<button type="button" id="challenge">${x.challenge}</button>` : ''}<button type="button" id="all">${x.all}</button><button type="button" id="other">${x.back2}</button></div>`; }
@@ -975,7 +1097,10 @@ document.addEventListener('click', e => {
   else if (b.id === 'go') say({t:'start'});
   else if (b.id === 'leave') quit();
   else if (b.id === 'invite') copy(invite()).then(ok => { S.copied = ok ? 'link' : ''; S.link = !ok; drawRace(); if (S.link && $('linkBox')) $('linkBox').select(); else setTimeout(() => { S.copied = ''; drawRace(); }, 2500); });
-  else if (b.id === 'request') copyOut(request(), 'request');
+  else if (b.id === 'take') takePart();
+  else if (b.id === 'shut') { if (job) job.stop = true; book = null; render(); }
+  else if (b.id === 'stopJob') { if (job) job.stop = true; b.disabled = true; }
+  else if (b.id === 'request' || b.id === 'request2') copyOut(request(), 'request');
   else if (b.id === 'challenge') { S.pickSet = S.own.id; go('race'); }
   else if (d.copy) copyOut(toLines(S.sets.find(s => s.id === d.copy)), d.copy);
   else if (d.set) { clearTimeout(timer); S[d.set] = +d.v; render(); }
@@ -1010,6 +1135,9 @@ document.addEventListener('input', e => {
   else if (i.id === 'ft') { stopFilm(); seek(+i.value); }
   else if (i.id === 'speed') S.speed = +i.value;
   else if (i.id === 'mat') S.mat = i.value;
+  else if (i.id === 'from') { const span = book.to - book.from; book.from = +i.value; if (book.scan) book.to = book.from + span; if (book.to < book.from) book.to = book.from; $('to').value = Math.min(book.to, book.units.length - 1); }
+  else if (i.id === 'to') { book.to = +i.value; if (book.to < book.from) { book.from = book.to; $('from').value = book.from; } }
+  else if (i.id === 'ocr') { S.ocr = i.value; book?.units.forEach(u => { delete u.read; }); save(); }
   else if (i.id === 'count') S.count = +i.value;
   else if (i.id === 'me') { S.me = i.value; save(); }
   else if (i.id === 'code') S.code = i.value;
@@ -1028,10 +1156,12 @@ document.addEventListener('drop', e => { $('panel').classList.remove('drop'); if
 addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'own'; if (h !== S.step && STEPS.includes(h) && (h !== 'race' || online)) go(h); });
 
 const boot = d => {
-  try { const m = JSON.parse(localStorage.getItem(KEY)); if (m) { if (T[m.lang]) S.lang = m.lang; if (m.deck?.at) S.deck = m.deck; if (typeof m.me === 'string') S.me = m.me; if (Array.isArray(m.sets)) S.sets = m.sets.filter(o => o?.list?.length); else if (m.own?.list?.length) S.sets = [{id:'first', name:t().matL, list:m.own.list, last:null}]; } } catch {}
+  try { const m = JSON.parse(localStorage.getItem(KEY)); if (m) { if (T[m.lang]) S.lang = m.lang; if (m.deck?.at) S.deck = m.deck; if (typeof m.me === 'string') S.me = m.me; if (T.en.langs[m.ocr]) S.ocr = m.ocr; if (Array.isArray(m.sets)) S.sets = m.sets.filter(o => o?.list?.length); else if (m.own?.list?.length) S.sets = [{id:'first', name:t().matL, list:m.own.list, last:null}]; } } catch {}
   if (d?.S?.sets) Object.assign(S, d.S, {said:null, big:false}, ['a1', 'a2', 'b1', 'quiz'].includes(d.S.phase) ? {phase:'idle', deck:null, i:0} : {}, {fb:null});
   else if (STEPS.includes(location.hash.slice(1)) && location.hash !== '#race') S.step = location.hash.slice(1);
   if (S.own) S.own = S.sets.find(o => o.id === S.own.id) || null;
+  // The language of the pictures starts as the language of the browser, since a Hungarian book can well be read on the English page
+  S.ocr ||= {hu:'hun', ro:'ron', de:'deu'}[(navigator.language || '').slice(0, 2)] || (S.lang === 'hu' ? 'hun' : 'eng');
   render(); reveal();
   if (!window.claude && location.protocol.startsWith('http')) fetch('/api/rooms').then(r => r.json()).then(r => {
     if (r.rooms !== true) return; online = true;

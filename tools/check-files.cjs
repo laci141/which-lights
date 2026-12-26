@@ -1,0 +1,110 @@
+// Checks long and scanned files in a real browser against `npm start`: node tools/check-files.cjs [address] [folder for pictures]
+// Needs Playwright (npm i -g playwright) and internet for the reading libraries. Exits with 1 when something is wrong.
+const { chromium } = require(`${require('child_process').execSync('npm root -g').toString().trim()}/playwright`);
+const assert = require('node:assert/strict');
+const at = process.argv[2] || 'http://localhost:8787', out = process.argv[3];
+const words = 'The heart pumps blood through the body and every cell receives oxygen from it. ';
+const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`;
+
+(async () => {
+  const browser = await chromium.launch(), errors = [];
+  const open = async (init) => {
+    const page = await (await browser.newContext({ viewport: { width: 375, height: 800 }, locale: 'en-GB' })).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    if (init) await page.addInitScript(init);
+    await page.goto(at);
+    await page.waitForSelector('#mat');
+    return page;
+  };
+  const shot = (page, name) => out && page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', fullPage: true });
+  const add = async (page, name, mimeType, buffer) => { await page.setInputFiles('#file', { name, mimeType, buffer }); await page.waitForSelector('#file:not([disabled])', { state: 'attached', timeout: 40000 }); };
+  const take = async (page, from, to) => {
+    if (from !== undefined) { await page.selectOption('#from', String(from)); await page.selectOption('#to', String(to)); }
+    await page.click('#take');
+    await page.waitForSelector('#take:not([disabled])', { timeout: 60000 });
+    return page.inputValue('#mat');
+  };
+  const zip = async (page, files) => {
+    if (!await page.evaluate(() => !!window.JSZip)) await page.addScriptTag({ url: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js' });
+    return Buffer.from(await page.evaluate((f) => { const z = new JSZip(); for (const [k, v] of Object.entries(f)) z.file(k, v); return z.generateAsync({ type: 'base64' }); }, files), 'base64');
+  };
+  const printed = async (html) => { const p = await browser.newPage(); await p.setContent(html); const b = await p.pdf({ format: 'A5' }); await p.close(); return b; };
+  const page = (n) => `<div style="break-after:page;font:16px/1.5 Arial;color:#111">Page number ${n} tells about the heart.<br>${words.repeat(3)}</div>`;
+
+  const epub = async () => {
+    const p = await open();
+    const files = (locked) => ({
+      'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>',
+      'OPS/book.opf': `<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Heart book</dc:title></metadata><manifest>${[2, 1, 3].map((n) => `<item id="c${n}" href="text/ch%20${n}.xhtml"/>`).join('')}</manifest><spine>${[1, 2, 3].map((n) => `<itemref idref="c${n}"/>`).join('')}</spine></package>`,
+      ...Object.fromEntries([1, 2, 3].map((n) => [`OPS/text/ch ${n}.xhtml`, `<html xmlns="http://www.w3.org/1999/xhtml"><head><title/></head><body><h1>Title ${n}</h1><p>${chapter(n, 300)}</p>${n === 2 ? '<p>a&nbsp;b</p>' : ''}<script>window.bad = 1</script></body></html>`])),
+      ...(locked ? { 'META-INF/encryption.xml': '<encryption xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:CipherReference URI="OPS/text/ch%201.xhtml"/></encryption>' } : {}),
+    });
+    await add(p, 'book.epub', 'application/epub+zip', await zip(p, files(true)));
+    assert.match(await p.textContent('p.no'), /copy protection/);
+    await add(p, 'book.epub', 'application/epub+zip', await zip(p, files()));
+    assert.deepEqual(await p.$$eval('#from option', (e) => e.map((o) => o.textContent)), ['1. Title 1', '2. Title 2', '3. Title 3']);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
+    const two = await take(p, 1, 1);
+    assert.ok(two.includes('Chapter 2 begins') && !two.includes('Chapter 3') && !two.includes('bad'), 'only the second chapter');
+    assert.equal(await p.inputValue('#from'), '2', 'the next chapter is offered');
+    await p.click('#shut'); assert.equal(await p.isVisible('#take'), false);
+  };
+
+  const word = async () => {
+    const p = await open(), para = (text, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}<w:r><w:t>${text}</w:t></w:r></w:p>`;
+    const file = await zip(p, {
+      '[Content_Types].xml': '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+      '_rels/.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      'word/_rels/document.xml.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+      'word/styles.xml': '<?xml version="1.0"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style></w:styles>',
+      'word/document.xml': `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${[1, 2, 3, 4].map((n) => para(`Topic ${n}`, 'Heading1') + para(chapter(n, 240))).join('')}</w:body></w:document>`,
+    });
+    await add(p, 'long.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', file);
+    assert.deepEqual(await p.$$eval('#from option', (e) => e.map((o) => o.textContent)), ['1. Topic 1', '2. Topic 2', '3. Topic 3', '4. Topic 4']);
+    const all = await take(p);
+    assert.ok(all.includes('Chapter 3 begins') && !all.includes('Chapter 4') && all.length <= 60000, 'as many as fit');
+    await add(p, 'long.txt', 'text/plain', Buffer.from(words.repeat(1500)));
+    assert.ok(await p.$$eval('#from option', (e) => e.length) > 10, 'a long text without headings is cut into pieces');
+    assert.ok((await take(p)).length > 40000);
+  };
+
+  const pdf = async () => {
+    const p = await open(), long = await printed([...Array(200)].map((_, i) => page(i + 1).replace('</div>', words.repeat(4) + '</div>')).join(''));
+    await add(p, 'long.pdf', 'application/pdf', long);
+    assert.equal(await p.$$eval('#from option', (e) => e.length), 200);
+    const text = await take(p, 149, 150);
+    assert.ok(text.includes('Page number 150') && text.includes('Page number 151') && !text.includes('Page number 152'));
+    await add(p, 'short.pdf', 'application/pdf', await printed(page(1)));
+    assert.match(await p.inputValue('#mat'), /Page number 1 tells/, 'a short one goes in directly');
+  };
+
+  // Pages that are only pictures: read on the device here, looked at by Claude on claude.ai
+  const photo = async (n) => { const p = await browser.newPage({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 }); await p.setContent(page(n)); const b = await p.screenshot({ type: 'jpeg' }); await p.close(); return b; };
+  const pictures = async () => {
+    const shots = await Promise.all([1, 2, 3].map(photo));
+    const scan = await printed(shots.map((b) => `<img style="width:100%;break-after:page;display:block" src="data:image/jpeg;base64,${b.toString('base64')}">`).join(''));
+    const site = async () => {
+      const p = await open();
+      await add(p, 'scan.pdf', 'application/pdf', scan);
+      const text = await take(p, 1, 2);
+      assert.ok(/Page number 2 tells about the heart/.test(text) && /Page number 3/.test(text) && !/Page number 1/.test(text), text.slice(0, 200));
+      await shot(p, 'scan-phone');
+      await p.click('#shut'); await p.fill('#mat', '');
+      await add(p, 'photo.jpg', 'image/jpeg', shots[0]);
+      assert.match(await p.inputValue('#mat'), /Page number 1 tells about the heart/);
+    };
+    const claude = async () => {
+      const p = await open(() => { const f = () => {}; f.limits = async () => ({ images: { maxCount: 2 } }); f.json = async (_, o) => { window.sent = o.images?.map((i) => i.type); return [{ q: 'Q', a: 'A', w: ['x', 'y', 'z'] }]; }; window.claude = { use: async () => f }; });
+      await add(p, 'scan.pdf', 'application/pdf', scan);
+      await take(p);
+      await p.click('#make'); await p.waitForSelector('#mine');
+      assert.deepEqual(await p.evaluate(() => window.sent), ['image/jpeg', 'image/jpeg']);
+    };
+    await Promise.all([site(), claude()]);
+  };
+
+  await Promise.all([epub(), word(), pdf(), pictures()]);
+  assert.deepEqual(errors, []);
+  console.log('files ok');
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });
