@@ -40,3 +40,7 @@ The first tests the rules. The second plays a race with eight browsers against `
 ## Deploy
 
 On Cloudflare, connect this repository under Workers & Pages. No build command; the deploy command is `npx wrangler deploy`. From then on every push to `main` goes live. The rooms need no database set-up.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Use it, change it, share it.

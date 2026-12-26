@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "A study page that quizzes people from their own material, with races for two to eight players",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "wrangler dev",
