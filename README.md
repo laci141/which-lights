@@ -32,10 +32,11 @@ opens the page and its rooms on http://localhost:8787.
 
 ```bash
 npm test
+node tools/check-page.cjs
 node tools/check-race.cjs
 ```
 
-The first tests the rules. The second plays a race with eight browsers against `npm start` and needs Playwright.
+The first tests the rules, the second the page, and the third plays a race with eight browsers against `npm start`. The last two need Playwright.
 
 ## Deploy
 

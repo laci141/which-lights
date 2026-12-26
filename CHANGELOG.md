@@ -8,3 +8,17 @@
 - A street of two to eight towers with eight different students who think, are ready, cheer or are disappointed; crown, confetti and fireworks for the winner.
 - Question lines with wrong answers, `question = answer | wrong | wrong | wrong`, a button that copies them, and one that copies a request for Claude to write them.
 - MIT license.
+- Animation: time shown, seven chapters to jump to, speed, start over, a click on the picture and keys (Space, K, arrows, Home, End, F) to play, pause and jump. The last picture sums up the main numbers.
+- `tools/check-page.cjs` checks the page without a server in a real browser.
+
+### Changed
+- Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.
+
+### Fixed
+- The full screen button disappeared where the browser refuses full screen. Now the picture fills the page there, and the button stays and leads back.
+- The percentages were missing at the end of the animation, and its text named numbers before the counters showed them.
+- Numbers and windows of the experiments change together.
+- A fifth click in the spacing experiment removed the whole plan.
+- Dragging over the picture selected its text, and labels of hidden scenes were left in the page.
+- The position was read out as a long fraction, and the browser tab kept its English title in Hungarian.
+- The panel faded in from invisible after every change of section.

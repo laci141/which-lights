@@ -54,10 +54,10 @@ main{--h:calc(100vh - 100px);display:grid;grid-template-columns:minmax(0,min(64%
 main.sub{--h:calc(100vh - 160px)}
 .facts{max-width:1240px;margin:auto}
 @media(max-width:1149px){main{--h:calc(100vh - 150px)}main.sub{--h:calc(100vh - 210px)}}
-main:fullscreen{--h:calc(100vh - 32px);background:linear-gradient(160deg,#2c1810,#4a2818 55%,#5f3720);padding:16px;overflow:auto;align-content:center}
+body.big header>:not(#full){display:none}body.big header{position:fixed;right:16px;top:0;z-index:2}body.big #sub{display:none}body.big main{--h:calc(100vh - 24px);padding-block:12px}body.big #panel{margin-top:60px}
 [hidden]{display:none!important}
 #lang{flex:none}
-#stage{display:block;width:100%;aspect-ratio:1}
+#stage{-webkit-user-select:none;user-select:none;display:block;width:100%;aspect-ratio:1}
 .glass-panel{background:linear-gradient(160deg,rgba(255,222,170,.13),rgba(255,206,150,.06));border:1px solid rgba(255,222,170,.18);border-radius:20px;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:0 18px 50px -18px rgba(0,0,0,.75);padding:24px 22px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
 .foot{justify-content:space-between;border-top:1px solid rgba(255,226,180,.18);padding-top:16px;margin-bottom:0}
@@ -65,6 +65,7 @@ main:fullscreen{--h:calc(100vh - 32px);background:linear-gradient(160deg,#2c1810
 .card small{color:#6d4a30;font:600 15px Figtree,sans-serif}
 .bar{height:6px;border-radius:3px;background:rgba(255,226,180,.2);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--coral);transform-origin:left;animation:run 3s linear both}
+.bar.held i{animation:none;transform:scaleX(0)}
 @keyframes run{from{transform:scaleX(0)}}
 .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:16px}
 .days button{padding:8px 4px}
@@ -73,9 +74,10 @@ main:fullscreen{--h:calc(100vh - 32px);background:linear-gradient(160deg,#2c1810
 .qs label{display:block;font-weight:600}
 .ok{color:var(--mint)}.no{color:var(--pink)}
 svg text{font-family:Gabarito,Figtree,sans-serif;fill:var(--ink)}
-.w{opacity:0;transition:opacity .9s ease}.w.on{opacity:1}
+.w{opacity:0;transition:opacity .25s ease}.w.on{opacity:1}
 .halo{transition:opacity .9s ease}
-.enter{animation:enter .45s ease both}@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.enter{animation:enter .45s ease both}@keyframes enter{from{transform:translateY(12px)}}
+.film #stage{cursor:pointer}
 .cloud{animation:drift 26s ease-in-out infinite alternate}.cloud.b{animation-duration:38s;animation-direction:alternate-reverse}@keyframes drift{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
 .star{animation:star 4s ease-in-out infinite alternate}@keyframes star{from{opacity:.25}to{opacity:.95}}
 .tail{transform-box:fill-box;transform-origin:0 100%;animation:tail 2.8s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(12deg)}}
@@ -97,6 +99,7 @@ svg text{font-family:Gabarito,Figtree,sans-serif;fill:var(--ink)}
 .bit{animation:bit 3.6s linear infinite}@keyframes bit{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(690px) rotate(540deg)}}
 .rocket{opacity:0;transform-box:fill-box;transform-origin:center;animation:rocket 2.8s ease-out infinite}@keyframes rocket{0%{opacity:0;transform:scale(.15)}20%{opacity:.9}70%,100%{opacity:0;transform:scale(1)}}
 .count{transform-box:fill-box;transform-origin:center;animation:count .5s cubic-bezier(.3,1.4,.6,1) both}@keyframes count{from{opacity:0;transform:scale(.3)}}
+.cuts{display:flex;gap:4px;margin-block:4px 16px}.cuts button{flex:1 1 0;min-width:0;padding:4px 0;border-radius:8px;font-size:14px}
 .race .opts{display:grid;gap:10px;margin-block:16px}.race .opts button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;overflow-wrap:anywhere}
 .race .opts b{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(255,226,180,.18)}
 .race .opts button:disabled{opacity:1}.race .opts .mine{outline:3px solid var(--lit);outline-offset:1px}
@@ -131,7 +134,7 @@ body.live header{display:none}body.live main{padding-top:12px}body.live main.rac
 <header><h1 id="title">Which lights stay on?</h1><nav id="nav" aria-label="Sections"></nav><button id="full" type="button" hidden></button><button id="lang" type="button" lang="hu">Magyar</button></header>
 <nav id="sub" aria-label="Experiments"></nav>
 <main id="main">
-<svg id="stage" viewBox="0 0 640 640" role="img" aria-labelledby="stageText"><title id="stageText"></title><defs id="defs"></defs><g clip-path="url(#frame)"><g id="bg"></g><g id="back"></g><g id="city"></g><g id="street"></g><g id="fx"></g><g id="zip"></g></g></svg>
+<svg id="stage" viewBox="0 0 640 640" role="img" aria-labelledby="stageText"><title id="stageText"></title><defs id="defs"></defs><g clip-path="url(#frame)"><g id="bg"></g><g id="back"></g><g id="city"></g><g id="street"></g><g id="fx"></g><g id="zip"></g><g id="bigPlay" style="display:none"><circle cx="320" cy="330" r="64" fill="#ee8a45" stroke="#fff2da" stroke-width="6"/><path d="M300 296l58 34-58 34z" fill="#fff2da"/></g></g></svg>
 <section class="glass-panel" id="panel"></section>
 </main>
 <section class="facts" id="truth"></section>
@@ -213,20 +216,20 @@ en:{
   top:['Quiz me','Animation','Try the methods','What is true'], saved:'Your saved sets', dueN:n=>n===1?'1 question due today':`${n} questions due today`, nextIn:d=>d===1?'Next round tomorrow':`Next round in ${d} days`,
   askDue:'Ask me', askAll:'Ask anyway', del:'Delete', sure:'Really delete?', addH:'Add new material', sample:'Try it with human bones',
   check2:'Let Claude check my answer', checking:'Claude is checking…', checkErr:'Claude could not check it now. Compare the two answers yourself.',
-  full:'Full screen', matN:'Questions,', copyQ:'Copy questions', copied:'Copied', reqB:'Copy the request for Claude', challenge:'Race others with these',
+  full:'Full screen', small:'Exit full screen', matN:'Questions,', copyQ:'Copy questions', copied:'Copied', reqB:'Copy the request for Claude', challenge:'Race others with these',
   siteP:'Add lines such as "question = answer", pasted or as a file, and get quizzed on them. Claude can write them: paste your notes below, copy the request, send it in any Claude chat, and paste the reply back here.', sitePriv:'The questions stay in this browser and do not move to other devices.',
   race:'Race', raceH:'Race your friends', raceP:'Two to eight players get the same questions at the same time, each on their own phone or computer. Every right answer lights a lamp in your tower.', meL:'Your name', newRace:'Start a room', setL:'Questions', openB:'Open the room', joinH:'Join with a code', joinB:'Join', codeL:'Room code', racePriv:'Names and questions go to the room on the server. They are deleted about ten minutes after everybody has left.',
   raceNote:{joining:'Connecting…', again:'Connection lost, trying again…', lost:'The room could not be reached. Check your internet and try again.', missing:'There is no room with this code.', full:'This room already has eight players.', running:'This race has already started. Join when it is over.', moved:'You continued this race in another window.', few:'These questions cannot make four different options. Use at least four with different answers.'},
   lobbyH:'Send this code to the others', qN:n=>`${n} questions`, copyL:'Copy the invitation link', here:n=>n===1?'1 player is here.':`${n} players are here.`, alone:'At least one more player has to join.', waitHost:n=>`Waiting for ${n} to start.`, startB:'Start the race', rematch:'Race again', leave:'Leave', ready:'Get ready', rules:'You have 20 seconds for each question. Most lamps win. With equal lamps the faster one wins.',
-  youWin:'You won!', wins:n=>`${n} won!`, draw:'It is a draw', lampsN:n=>n===1?'1 lamp':`${n} lamps`, tie:'With equal lamps the shorter answering time decides.', learnH:'Worth another look', gotIt:'Right, your lamp is on.', notIt:'Not this time.', late:'Time is up.', waitN:(a,b)=>`${a} of ${b} have answered.`, spread:'Spread out', back2:'All my sets', play:'Play', pause:'Pause', again2:'Play again', filmT:'Position in the animation', toQuiz:'Quiz me on my own material',
+  youWin:'You won!', wins:n=>`${n} won!`, draw:'It is a draw', lampsN:n=>n===1?'1 lamp':`${n} lamps`, tie:'With equal lamps the shorter answering time decides.', learnH:'Worth another look', gotIt:'Right, your lamp is on.', notIt:'Not this time.', late:'Time is up.', waitN:(a,b)=>`${a} of ${b} have answered.`, spread:'Spread out', back2:'All my sets', play:'Play', pause:'Pause', again2:'Play again', filmT:'Position in the animation', cuts:'Chapters', restart:'Start over', speed:'Speed', goOn:'Continue', planFull:'The plan is full. Clear it to place them again.', timeOf:s=>`${s} of 60 seconds`, keys:'Keys: Space plays and pauses, the arrows jump 5 seconds, F is full screen. A click on the picture also plays and pauses.', toQuiz:'Quiz me on my own material',
   film:[
    ['Two students, one text','Both read it once. Every new thing they learn lights a window.',''],
-   ['One rereads, one recalls',`The left one reads it again and again. The right one closes the book and pulls the answers back out. Five minutes later rereading is ahead, 83% to 71%.`,'rk06'],
-   ['Then a week passes','Now the lights go out. Rereading drops to 40%, recalling holds 61%.','rk06'],
+   ['One rereads, one recalls',['The left one reads it again and again. The right one closes the book and pulls the answers back out.', 'Five minutes later rereading is ahead, 83% to 71%.'],'rk06'],
+   ['Then a week passes',['Now the lights go out, day by day.', 'Rereading has dropped to 40%, recalling holds 61%.'],'rk06'],
    ['Same work, spread out','Left, four sessions on one day. Right, one session on four different days. Spacing wins, and the exact days matter little.','space'],
-   ['Mixed problems feel harder','While practising, the mixed group gets 60% right and the other 89%. A week later it is 63% against 20%.','mix07'],
+   ['Mixed problems feel harder',['While practising, the mixed group gets 60% right and the other 89%.', 'A week later it is 63% against 20%.'],'mix07'],
    ['Explain it with the book closed','Where you get stuck is the dark window. Go back and light exactly that one.','depth'],
-   ['Recall, space, mix, explain','That is the whole method. Now do it with something you need to learn.','']],
+   ['Recall, space, mix, explain','After a week: recalling 61%, rereading 40%. Mixed practice 63%, type by type 20%. Spread out beats crammed. Now do it with something you need to learn.','']],
   filmN:'Between the measured percentages, the movement of the lights is an illustration.',
   factsT:'What really helps, and what is uncertain', groups:[
    ['Well supported: start with these', 'ok', 'Strong evidence', [
@@ -290,20 +293,20 @@ hu:{
   top:['Kikérdezés','Animáció','Próbáld ki','Mi igaz?'], saved:'Mentett anyagaid', dueN:n=>`Ma ${n} kérdés esedékes`, nextIn:d=>d===1?'Következő kör holnap':`Következő kör ${d} nap múlva`,
   askDue:'Kérdezz ki', askAll:'Kérdezz ki most is', del:'Törlés', sure:'Biztosan törlöd?', addH:'Új anyag hozzáadása', sample:'Kipróbálom az emberi csontokkal',
   check2:'Claude nézze meg a válaszom', checking:'Claude ellenőrzi…', checkErr:'Claude most nem tudta ellenőrizni. Hasonlítsd össze te a két választ.',
-  full:'Teljes képernyő', matN:'Kérdések,', copyQ:'Kérdések másolása', copied:'Másolva', reqB:'Kérés másolása Claude-nak', challenge:'Versenyezz ezekből másokkal',
+  full:'Teljes képernyő', small:'Kilépés a teljes képernyőből', matN:'Kérdések,', copyQ:'Kérdések másolása', copied:'Másolva', reqB:'Kérés másolása Claude-nak', challenge:'Versenyezz ezekből másokkal',
   siteP:'Adj meg „kérdés = válasz” sorokat bemásolva vagy fájlból, és kikérdezlek belőlük. Claude is megírhatja őket: másold be alulra a jegyzeted, másold ki a kérést, küldd el bármelyik Claude-beszélgetésben, a választ pedig illeszd be ide.', sitePriv:'A kérdések ebben a böngészőben maradnak, más eszközre nem kerülnek át.',
   race:'Verseny', raceH:'Versenyezz a barátaiddal', raceP:'Kettőtől nyolc játékosig mindenki ugyanazt a kérdést kapja egyszerre, a saját telefonján vagy gépén. Minden helyes válasz lámpát gyújt a tornyodban.', meL:'A neved', newRace:'Nyiss szobát', setL:'Kérdések', openB:'Szoba nyitása', joinH:'Belépés kóddal', joinB:'Belépek', codeL:'Szobakód', racePriv:'A nevek és a kérdések a szerveren lévő szobába kerülnek. Nagyjából tíz perccel azután törlődnek, hogy mindenki kilépett.',
   raceNote:{joining:'Kapcsolódás…', again:'Megszakadt a kapcsolat, újrapróbálom…', lost:'Nem érem el a szobát. Nézd meg az internetet, és próbáld újra.', missing:'Nincs szoba ezzel a kóddal.', full:'Ebben a szobában már nyolcan vannak.', running:'Ez a verseny már elindult. Lépj be, ha vége.', moved:'Ezt a versenyt egy másik ablakban folytattad.', few:'Ezekből a kérdésekből nem jön ki négy különböző válasz. Legalább négy kérdés kell, eltérő válaszokkal.'},
   lobbyH:'Küldd el ezt a kódot a többieknek', qN:n=>`${n} kérdés`, copyL:'Meghívó link másolása', here:n=>`${n} játékos van itt.`, alone:'Még legalább egy játékosnak be kell lépnie.', waitHost:n=>`${n} indítja a versenyt.`, startB:'Indul a verseny', rematch:'Új verseny', leave:'Kilépés', ready:'Készülj', rules:'Minden kérdésre 20 másodperced van. A legtöbb lámpa nyer. Egyforma lámpaszámnál a gyorsabb nyer.',
-  youWin:'Nyertél!', wins:n=>`${n} nyert!`, draw:'Döntetlen', lampsN:n=>`${n} lámpa`, tie:'Egyforma lámpaszámnál a rövidebb válaszidő dönt.', learnH:'Ezeket nézd át újra', gotIt:'Helyes, ég a lámpád.', notIt:'Ez most nem jött össze.', late:'Lejárt az idő.', waitN:(a,b)=>`${b} játékosból ${a} már válaszolt.`, spread:'Elosztva', back2:'Összes anyagom', play:'Lejátszás', pause:'Szünet', again2:'Újra', filmT:'Hol tart az animáció', toQuiz:'Kérdezz ki a saját anyagomból',
+  youWin:'Nyertél!', wins:n=>`${n} nyert!`, draw:'Döntetlen', lampsN:n=>`${n} lámpa`, tie:'Egyforma lámpaszámnál a rövidebb válaszidő dönt.', learnH:'Ezeket nézd át újra', gotIt:'Helyes, ég a lámpád.', notIt:'Ez most nem jött össze.', late:'Lejárt az idő.', waitN:(a,b)=>`${b} játékosból ${a} már válaszolt.`, spread:'Elosztva', back2:'Összes anyagom', play:'Lejátszás', pause:'Szünet', again2:'Újra', filmT:'Hol tart az animáció', cuts:'Fejezetek', restart:'Elölről', speed:'Sebesség', goOn:'Folytatás', planFull:'Tele van a terv. A törléssel kezdheted újra.', timeOf:s=>`${String(s).replace('.', ',')} másodperc a 60-ból`, keys:'Billentyűk: a szóköz indít és megállít, a nyilak 5 másodpercet ugranak, az F a teljes képernyő. A képre kattintva is indul és megáll.', toQuiz:'Kérdezz ki a saját anyagomból',
   film:[
    ['Két diák, egy szöveg','Mindketten elolvassák egyszer. Minden új tudás felgyújt egy ablakot.',''],
-   ['Az egyik újraolvas, a másik felidéz','A bal oldali újra meg újra elolvassa. A jobb oldali becsukja a könyvet, és fejből húzza elő a válaszokat. Öt perc múlva az újraolvasás vezet, 83% a 71% ellen.','rk06'],
-   ['Aztán eltelik egy hét','Most kialszanak a fények. Az újraolvasás 40%-ra esik, a felidézés 61%-on tart.','rk06'],
+   ['Az egyik újraolvas, a másik felidéz',['A bal oldali újra meg újra elolvassa. A jobb oldali becsukja a könyvet, és fejből húzza elő a válaszokat.', 'Öt perc múlva az újraolvasás vezet, 83% a 71% ellen.'],'rk06'],
+   ['Aztán eltelik egy hét',['Most napról napra kialszanak a fények.', 'Az újraolvasás 40%-ra esett, a felidézés 61%-on tart.'],'rk06'],
    ['Ugyanannyi munka, több napra osztva','Balra négy alkalom egyetlen napon. Jobbra egy-egy alkalom négy különböző napon. Az elosztás nyer, a pontos napok alig számítanak.','space'],
-   ['A kevert feladat nehezebbnek érződik','Gyakorlás közben a kevert csoport 60%-ot ér el, a másik 89%-ot. Egy hét múlva 63% áll szemben 20%-kal.','mix07'],
+   ['A kevert feladat nehezebbnek érződik',['Gyakorlás közben a kevert csoport 60%-ot ér el, a másik 89%-ot.', 'Egy hét múlva 63% áll szemben 20%-kal.'],'mix07'],
    ['Magyarázd el csukott könyvvel','Ahol elakadsz, ott a sötét ablak. Menj vissza, és pont azt gyújtsd fel.','depth'],
-   ['Idézd fel, oszd el, keverd, magyarázd el','Ennyi az egész módszer. Most csináld meg azzal, amit tényleg meg kell tanulnod.','']],
+   ['Idézd fel, oszd el, keverd, magyarázd el','Egy hét után: felidézés 61%, újraolvasás 40%. Kevert gyakorlás 63%, típusonként 20%. Az elosztott tanulás jobb, mint a magolás. Most csináld meg azzal, amit tényleg meg kell tanulnod.','']],
   filmN:'A mért százalékok között a fények mozgása szemléltetés.',
   factsT:'Mi segít tényleg, és mi bizonytalan', groups:[
    ['Jól igazolt: ezekkel kezdd', 'ok', 'Erős bizonyíték', [
@@ -324,7 +327,7 @@ hu:{
 }};
 
 // ---------- state ----------
-const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, me:'', code:'', pickSet:'', note:''};
+const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:''};
 const t = () => T[S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({lang:S.lang, deck:S.deck, sets:S.sets, me:S.me})); } catch {} };
@@ -395,10 +398,11 @@ $('city').innerHTML = `${tower('L', 24)}${tower('R', 346)}
  <circle cx="320" cy="512" r="62" fill="url(#glow)" opacity=".75"/><path d="M320 624V520" stroke="#3a1d13" stroke-width="5"/><path d="M310 520h20l-4-18h-12z" fill="#ffe7a8"/><path d="M308 502h24l-12-9z" fill="#3a1d13"/>
  ${[[8, 20], [300, 13], [342, 14], [630, 22]].map(([a, k]) => `<path d="M${a - k * 1.3} 624a${k} ${k} 0 0 1 ${k * .8} -${k * 1.1} ${k * .9} ${k * .9} 0 0 1 ${k * 1.5} 0 ${k} ${k} 0 0 1 ${k * .6} ${k * 1.1}z" fill="url(#leaf)"/>`).join('')}
  <g id="days"></g>${plant(40, 196)}${plant(596, 196)}<g id="people">${student(24, 'knitL', 'hairL', true)}${student(346, 'knitR', 'hairR', false)}</g>${cat(276, 196)}`;
-$('days').innerHTML = '<rect x="300" y="268" width="40" height="230" rx="12" fill="#2c140c" opacity=".85"/>' + [...Array(8).keys()].map(d => `<text x="320" y="${220 + (9 - d) * 28 + 17}" text-anchor="middle" font-size="22">${d}</text>`).join('');
+const DAYS = '<rect x="300" y="268" width="40" height="230" rx="12" fill="#2c140c" opacity=".85"/>' + [...Array(8).keys()].map(d => `<text x="320" y="${220 + (9 - d) * 28 + 17}" text-anchor="middle" font-size="22">${d}</text>`).join('');
+const showDays = on => { if (on !== ($('days').innerHTML !== '')) $('days').innerHTML = on ? DAYS : ''; };
 
 const MOON = (x, y) => `<path transform="translate(${x} ${y})" d="M8 -29 A30 30 0 1 0 29 12 A25 25 0 0 1 8 -29Z" fill="#ffeec4"/><circle cx="${x}" cy="${y}" r="74" fill="url(#glow)" opacity=".35"/>`;
-const sign = (id, part, big, name) => { $(id + 'g').style.opacity = part; $(id + 's').style.display = big || name ? '' : 'none'; $(id + 'n').textContent = big; $(id + 't').textContent = name; };
+const sign = (id, part, big, name) => { $(id + 'g').style.opacity = part; $(id + 's').style.display = big || name ? '' : 'none'; $(id + 'n').textContent = big; $(id + 't').textContent = name; $(id + 't').setAttribute('y', big ? 600 : 571); };
 // Quiz view: one large window with its own lamp for every question
 const BIG = {L:24, R:346};
 const spot = (id, n, i) => { const cols = n <= 1 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : 4, rows = Math.ceil(n / cols), w = 244 / cols, h = Math.min(120, 284 / rows); return {x:BIG[id] + 5 + (i % cols) * w, y:214 + (284 - rows * h) / 2 + Math.floor(i / cols) * h, w, h}; };
@@ -428,7 +432,16 @@ const lights = (id, isOn, big, name) => {
   let k = 0; for (let n = 0; n < 100; n++) { const on = !!isOn(n); k += on; $(id + n).classList.toggle('on', on); }
   sign(id, k / 100, big, name);
 };
-const pct = (id, p, name) => lights(id, n => RANK[id][n] < p, p + '%', name);
+const pct = (id, p, name) => { shown[id] = p; lights(id, n => RANK[id][n] < p, p + '%', name); };
+// In the experiments number and windows run together from the old value to the new one
+const shown = {}, runs = {};
+const still = () => { for (const id of ['L', 'R']) cancelAnimationFrame(runs[id]); };
+const glide = (id, to, name) => {
+  const from = shown[id]; cancelAnimationFrame(runs[id]);
+  if (calm || from === undefined || from === to || !S.moved) return pct(id, to, name);
+  const t0 = performance.now(), step = ms => { const p = Math.min(1, Math.max(0, (ms - t0) / 700)); pct(id, Math.round(from + (to - from) * p * (2 - p)), name); if (p < 1) runs[id] = requestAnimationFrame(step); };
+  pct(id, from, name); runs[id] = requestAnimationFrame(step);
+};
 // One session is a pair of windows on the floor of its day
 const plan = (id, days, name) => { const used = {}, on = new Set(); for (const d of days) { const k = used[d] = (used[d] ?? -1) + 1; const at = (9 - d) * 10 + k * 2; on.add(at).add(at + 1); } lights(id, n => on.has(n), '', name); };
 
@@ -551,7 +564,9 @@ const ease = p => p * p * (3 - 2 * p);
 const winAt = (x, n) => [x + 22 + (n % 10) * 23.6, 230 + Math.floor(n / 10) * 28];
 const SHAPE = [c => `<path d="M0 -17 L18 14 H-18Z" fill="${c}"/>`, c => `<circle r="16" fill="${c}"/>`, c => `<rect x="-15" y="-15" width="30" height="30" fill="${c}"/>`];
 const TINT = ['#e0702f', '#85893a', '#ab3f2a'];
+const SPLIT = {1:13.5, 2:24, 4:42.7}; // from here on the counters show the numbers that the text names
 const frame = now => {
+  now = Math.round(now * 100) / 100;
   const x = t(), part = CUTS.findLastIndex(c => now >= c); let fx = '', sky = MOON(318, 70), bright = 0;
   if (part < 2) {
     const first = 45 * ease(mid(now, 1, 6.5));
@@ -574,22 +589,34 @@ const frame = now => {
     [0, 1, 2, 3].forEach(k => { const p = mid(now, at(k), at(k) + .8); if (p > 0 && p < 1) for (const [tx, d, c] of [[24, 0, k], [346, R[k], 0]]) { const y = 220 + (9 - d) * 28; fx += `<rect x="${tx + 14 + c * 47.2}" y="${-20 + (y + 20) * p * p}" width="40" height="20" rx="3" fill="#ffd685"/>`; } });
   } else if (part === 4) {
     const test = now >= 41.5, k = Math.min(8, Math.floor(mid(now, 36.5, 41.2) * 9));
-    pct('L', test ? 20 : 89, x.block); pct('R', test ? 63 : 60, x.mixed);
+    const g = ease(mid(now, 41.5, 42.7)); pct('L', Math.round(89 - 69 * g), x.block); pct('R', Math.round(60 + 3 * g), x.mixed);
     const seq = [[0, 0, 0, 1, 1, 1, 2, 2, 2], [1, 0, 2, 0, 1, 2, 2, 0, 1]];
     [24, 346].forEach((tx, i) => { const s = seq[i][k]; fx += `<g fill="#fff2da"><circle cx="${tx + 66}" cy="78" r="4"/><circle cx="${tx + 54}" cy="66" r="6"/><rect x="${tx - 6}" y="4" width="76" height="54" rx="24"/></g><g transform="translate(${tx + 32} 31)">${test ? `<text text-anchor="middle" y="12" font-size="36" font-weight="700" style="fill:#3b2114">?</text>` : SHAPE[s](TINT[s])}</g>`; });
-  } else {
-    const hole = [34, 35, 36, 44, 45, 46], found = part === 6 ? 6 : Math.floor(mid(now, 50.5, 53) * 7);
+  } else if (part === 6) { pct('L', 40, x.reader); pct('R', 61, x.recaller); }
+  else {
+    const hole = [34, 35, 36, 44, 45, 46], found = Math.floor(mid(now, 50.5, 53) * 7);
     lights('L', n => !hole.includes(n), '', x.reader); lights('R', n => hole.indexOf(n) < found || !hole.includes(n), '', x.recaller);
-    if (part === 5) { const says = Math.floor(mid(now, 46.5, 49) * 4); fx += `<g fill="#fff2da"><path d="M424 82 l14 16 l4 -20z"/><rect x="338" y="2" width="112" height="82" rx="20"/></g>${[0, 1, 2].map(i => i < says ? `<path d="M356 ${24 + i * 19} h${[74, 58, 34][i]}" stroke="#8f8f3c" stroke-width="6" stroke-linecap="round"/>` : '').join('')}`; if (now > 48.5 && found < 6) fx += `<rect x="434" y="298" width="80" height="60" rx="8" fill="none" stroke="#ee8a45" stroke-width="5"/><text x="474" y="341" text-anchor="middle" font-size="40" font-weight="700">?</text>`; }
+    { const says = Math.floor(mid(now, 46.5, 49) * 4); fx += `<g fill="#fff2da"><path d="M424 82 l14 16 l4 -20z"/><rect x="338" y="2" width="112" height="82" rx="20"/></g>${[0, 1, 2].map(i => i < says ? `<path d="M356 ${24 + i * 19} h${[74, 58, 34][i]}" stroke="#8f8f3c" stroke-width="6" stroke-linecap="round"/>` : '').join('')}`; if (now > 48.5 && found < 6) fx += `<rect x="434" y="298" width="80" height="60" rx="8" fill="none" stroke="#ee8a45" stroke-width="5"/><text x="474" y="341" text-anchor="middle" font-size="40" font-weight="700">?</text>`; }
   }
-  $('sky').innerHTML = sky; $('noonSky').setAttribute('opacity', bright * .85); $('stars').setAttribute('opacity', 1 - bright); $('fx').innerHTML = fx; $('days').style.display = part === 3 ? '' : 'none';
-  if ($('ft')) { $('ft').value = now; if ($('filmH').dataset.p !== S.lang + part) { const [h, d, k] = x.film[part]; $('filmH').dataset.p = S.lang + part; $('filmH').textContent = h; $('filmP').innerHTML = d + (k ? ' ' + link(k, x.source) : ''); } }
+  $('sky').innerHTML = sky; $('noonSky').setAttribute('opacity', bright * .85); $('stars').setAttribute('opacity', 1 - bright); $('fx').innerHTML = fx; showDays(part === 3);
+  $('bigPlay').style.display = now === 0 && !playing() ? '' : 'none';
+  if (!$('ft')) return;
+  const sec = Math.round(now * 10) / 10, told = now >= SPLIT[part], key = S.lang + part + told;
+  $('ft').value = sec; $('ft').setAttribute('aria-valuetext', x.timeOf(sec)); $('clock').textContent = clock(now) + ' / ' + clock(END);
+  if ($('filmH').dataset.p !== key) {
+    const [h, d, k] = x.film[part]; $('filmH').dataset.p = key; $('filmH').textContent = h;
+    $('filmP').innerHTML = (Array.isArray(d) ? told ? d.join(' ') : d[0] : d) + (k ? ' ' + link(k, x.source) : '');
+    CUTS.forEach((_, i) => { if (i === part) $('ch' + i).setAttribute('aria-current', 'step'); else $('ch' + i).removeAttribute('aria-current'); });
+  }
 };
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 let raf = 0, last = 0;
 const playing = () => raf !== 0;
 const stopFilm = () => { cancelAnimationFrame(raf); raf = 0; if ($('play')) $('play').textContent = S.ft >= END ? t().again2 : t().play; };
-const loop = ms => { S.ft = Math.min(END, S.ft + Math.max(0, Math.min(.1, (ms - last) / 1000))); last = ms; frame(S.ft); if (S.ft >= END) stopFilm(); else raf = requestAnimationFrame(loop); };
-const playFilm = () => { if (S.ft >= END) S.ft = 0; last = performance.now(); raf = requestAnimationFrame(loop); if ($('play')) $('play').textContent = t().pause; };
+const loop = ms => { S.ft = Math.min(END, S.ft + Math.max(0, Math.min(.1, (ms - last) / 1000)) * S.speed); last = ms; frame(S.ft); if (S.ft >= END) stopFilm(); else raf = requestAnimationFrame(loop); };
+const playFilm = () => { if (S.ft >= END) S.ft = 0; last = performance.now(); raf = requestAnimationFrame(loop); $('bigPlay').style.display = 'none'; if ($('play')) $('play').textContent = t().pause; };
+const toggleFilm = () => { if (playing()) stopFilm(); else playFilm(); };
+const seek = v => { S.ft = Math.round(Math.min(END, Math.max(0, v)) * 10) / 10; if (playing() && S.ft >= END) stopFilm(); frame(S.ft); if (!playing()) stopFilm(); };
 
 // ---------- memory test ----------
 const words = i => WORDS[S.deck.lang][i];
@@ -723,7 +750,7 @@ const round = kind => {
 const two = (key, a, b) => `<div class="row">${[a, b].map((x, i) => `<button type="button" id="${key}${i}" data-set="${key}" data-v="${i}" aria-pressed="${S[key] === i}">${x}</button>`).join('')}</div>`;
 const PANEL = {
   start(x) {
-    if (['a1', 'a2', 'b1'].includes(S.phase)) { const w = words((S.phase === 'b1' ? S.deck.b : S.deck.a)[S.i]); return `<h2>${x[S.phase]}</h2><div class="card" aria-live="polite">${w[0]} + ${w[1]}</div><div class="bar"><i></i></div><p class="note">${S.i + 1} / 4</p>`; }
+    if (['a1', 'a2', 'b1'].includes(S.phase)) { const w = words((S.phase === 'b1' ? S.deck.b : S.deck.a)[S.i]); return `<h2>${x[S.phase]}</h2><div class="card" aria-live="polite">${w[0]} + ${w[1]}</div><div class="bar ${S.hold ? 'held' : ''}"><i></i></div><p class="note">${S.i + 1} / 4</p><div class="row"><button type="button" id="prevW" ${S.phase === 'a1' && !S.i ? 'disabled' : ''}>${x.back}</button><button type="button" class="main" id="hold">${S.hold ? x.goOn : x.pause}</button><button type="button" id="nextW">${x.next}</button></div>`; }
     if (S.phase === 'quiz') { const w = words(S.deck.b[S.i]); return `<h2>${x.quiz}</h2><div class="card" aria-live="polite">${S.said ? `<span><small>${S.said.ok ? x.right : x.wrong}</small><br>${w[0]} + ${w[1]}</span>` : `${w[0]} + ?`}</div><form id="quiz" class="row"><input type="text" id="guess" aria-label="${x.quiz}" autocomplete="off" autocapitalize="off" ${S.said ? 'disabled' : ''}><button class="main" ${S.said ? 'disabled' : ''}>${x.check}</button></form><p class="note">${S.i + 1} / 4</p>`; }
     if (S.phase === 'done') return `<h2>${x.startH}</h2><p>${x.learned}</p><div class="row"><button type="button" class="main" id="story" data-go="forget">${x.toStory}</button><button type="button" id="learn">${x.again}</button></div>`;
     return `<h2>${x.startH}</h2><p>${x.startP}</p><p>${x.startQ}</p><div class="row"><button type="button" class="main" id="learn">${x.go}</button><button type="button" id="story" data-go="forget">${x.skip}</button></div>`;
@@ -747,11 +774,13 @@ const PANEL = {
       <div class="row"><button type="button" class="main" id="knew">${x.knew}</button><button type="button" id="miss">${x.missed}</button>${ask && o.typed.trim() && !fb ? `<button type="button" id="check2">${x.check2}</button>` : ''}</div>`;
   },
   race: x => racePanel(x),
-  film: x => `<h2 id="filmH"></h2><p id="filmP" style="min-height:6em"></p><label for="ft" class="note">${x.filmT}</label><input type="range" id="ft" min="0" max="${END}" step=".1" value="${S.ft}"><div class="row"><button type="button" class="main" id="play">${playing() ? x.pause : S.ft >= END ? x.again2 : x.play}</button><button type="button" id="toQuiz" data-go="own">${x.toQuiz}</button></div><p class="note">${x.filmN}</p>`,
+  film: x => `<h2 id="filmH"></h2><p id="filmP" style="min-height:6em" aria-live="polite"></p><div class="row" style="justify-content:space-between;margin-bottom:0"><label for="ft" class="note">${x.filmT}</label><b id="clock"></b></div><input type="range" id="ft" min="0" max="${END}" step=".1" value="${S.ft}">
+    <div class="cuts" role="group" aria-label="${x.cuts}">${CUTS.map((c, i) => `<button type="button" id="ch${i}" data-cut="${i}" style="flex-grow:${(CUTS[i + 1] ?? END) - c}" title="${x.film[i][0]}" aria-label="${i + 1}. ${x.film[i][0]}">${i + 1}</button>`).join('')}</div>
+    <div class="row" style="align-items:center"><button type="button" class="main" id="play">${playing() ? x.pause : S.ft >= END ? x.again2 : x.play}</button><button type="button" id="restart">${x.restart}</button><label for="speed">${x.speed} <select id="speed">${[.5, 1, 1.5, 2].map(v => `<option value="${v}" ${v === S.speed ? 'selected' : ''}>${v}×</option>`).join('')}</select></label></div><div class="row"><button type="button" id="toQuiz" data-go="own">${x.toQuiz}</button></div><p class="note">${x.keys} ${x.filmN}</p>`,
   facts: () => '',
   forget: x => `<h2>${x.forgetH}</h2><p>${x.forgetP}</p><label for="time">${x.tl}: <b id="timeName">${x.times[S.time]}</b></label><input type="range" id="time" min="0" max="6" value="${S.time}" aria-valuetext="${x.times[S.time]}"><p class="note">${x.forgetN}</p>`,
   recall: x => `<h2>${x.recallH}</h2><p>${x.recallP}</p>${two('recall', x.m5, x.w1)}<p class="note">${x.recallN}</p>`,
-  space: x => `<h2>${x.spaceH}</h2><p>${x.spaceP}</p><div class="days">${[...Array(8).keys()].map(d => { const n = S.plan.filter(p => p === d).length; return `<button type="button" id="d${d}" data-day="${d}" aria-pressed="${n > 0}">${x.day} ${d}<small>${x.sess(n)}</small></button>`; }).join('')}</div><div class="row"><b aria-live="polite" style="flex:1 1 200px">${x.spaceFb(S.plan.length, new Set(S.plan).size)}</b><button type="button" id="clear">${x.clear}</button></div><p class="note">${x.spaceN}</p>`,
+  space: x => `<h2>${x.spaceH}</h2><p>${x.spaceP}</p><div class="days">${[...Array(8).keys()].map(d => { const n = S.plan.filter(p => p === d).length; return `<button type="button" id="d${d}" data-day="${d}" aria-pressed="${n > 0}">${x.day} ${d}<small>${x.sess(n)}</small></button>`; }).join('')}</div><div class="row"><b aria-live="polite" style="flex:1 1 200px">${x.spaceFb(S.plan.length, new Set(S.plan).size)}${S.over ? ' ' + x.planFull : ''}</b><button type="button" id="clear">${x.clear}</button></div><p class="note">${x.spaceN}</p>`,
   mix: x => `<h2>${x.mixH}</h2><p>${x.mixP}</p>${two('mix', x.prac, x.test1)}<p class="note">${x.mixN}</p>`,
   explain: x => `<h2>${x.exH}</h2><p>${x.exP}</p><label for="zipper">${x.zl}</label><input type="range" id="zipper" min="0" max="100" value="${S.zip}"><div class="row"><button type="button" id="reveal" aria-expanded="${S.shown}">${S.shown ? x.hide : x.show}</button></div>${S.shown ? `<p>${x.exA}</p>` : ''}<p class="note">${x.exN}</p>`,
   result(x) {
@@ -835,22 +864,31 @@ const racePanel = x => {
     <h2 style="font-size:clamp(22px,2.5vw,30px);overflow-wrap:anywhere;margin-top:16px">${esc(R.q)}</h2><div class="opts">${R.options.map((o, i) => `<button type="button" id="opt${i}" data-opt="${i}" ${show || R.pick !== null ? 'disabled' : ''} class="${show && i === R.right ? 'yes' : show && i === R.pick ? 'bad' : ''} ${i === R.pick ? 'mine' : ''}"><b>${i + 1}</b><span>${esc(o)}</span></button>`).join('')}</div>
     <p role="status"><b>${show ? (R.pick === R.right ? x.gotIt : R.pick === null ? x.late : x.notIt) : R.pick !== null ? x.waitN(done, here) : ''}</b></p><div class="row">${leave}</div>${note}`;
 };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.big && !document.fullscreenElement) return setBig(false);
+  if (e.ctrlKey || e.altKey || e.metaKey || S.step !== 'film') return;
+  const on = e.target.closest?.('button,a,select,textarea,input'), slider = on?.id === 'ft', k = e.key.toLowerCase();
+  if (on && !slider && !(on.tagName === 'BUTTON' && ![' ', 'enter'].includes(k))) return; // buttons keep Space and Enter
+  const to = {arrowleft:S.ft - 5, arrowright:S.ft + 5, home:0, end:END}[k];
+  if (k === ' ' || k === 'k') toggleFilm(); else if (to !== undefined) seek(to); else if (k === 'f') setBig(!S.big); else return;
+  e.preventDefault();
+});
 document.addEventListener('keydown', e => { if (S.step === 'race' && R?.phase === 'ask' && R.pick === null && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) pickOption(+e.key - 1); });
 const pickOption = i => { R.pick = i; const me = R.seats.find(s => s.me); if (me) me.done = true; say({t:'pick', pos:R.pos, i}); render(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mine && !ws) { tries = 0; enter(mine.code); } });
 
 const scene = () => {
-  const x = t(), s = S.step, zip = s === 'explain';
+  const x = t(), s = S.step, zip = s === 'explain'; still(); S.moved = S.drawn === s; S.drawn = s;
   $('sky').innerHTML = MOON(318, 70); $('fx').innerHTML = ''; $('noonSky').setAttribute('opacity', 0); $('stars').setAttribute('opacity', 1);
   const race = s === 'race';
   $('back').style.display = zip ? 'none' : ''; $('city').style.display = zip || race ? 'none' : ''; $('street').style.display = race ? '' : 'none'; $('zip').style.display = zip ? '' : 'none';
-  $('people').style.display = s === 'forget' ? 'none' : ''; $('days').style.display = s === 'space' ? '' : 'none';
+  $('people').style.display = s === 'forget' ? 'none' : ''; showDays(s === 'space'); if (!zip) $('zip').innerHTML = ''; if (!race) { $('street').innerHTML = ''; $('street').dataset.key = ''; } $('bigPlay').style.display = 'none';
   if (race) { $('stageText').textContent = raceScene(); return; }
   if (zip) drawZip();
-  else if (s === 'forget') { pct('L', CURVE.a[S.time], x.ea); pct('R', CURVE.b[S.time], x.eb); }
-  else if (s === 'recall') { pct('L', [83, 40][S.recall], x.reader); pct('R', [71, 61][S.recall], x.recaller); }
+  else if (s === 'forget') { glide('L', CURVE.a[S.time], x.ea); glide('R', CURVE.b[S.time], x.eb); }
+  else if (s === 'recall') { glide('L', [83, 40][S.recall], x.reader); glide('R', [71, 61][S.recall], x.recaller); }
   else if (s === 'space') { plan('L', [0, 0, 0, 0], x.cram); plan('R', S.plan, x.yours); }
-  else if (s === 'mix') { pct('L', [89, 20][S.mix], x.block); pct('R', [60, 63][S.mix], x.mixed); }
+  else if (s === 'mix') { glide('L', [89, 20][S.mix], x.block); glide('R', [60, 63][S.mix], x.mixed); }
   else if (s === 'film') { frame(S.ft); $('stageText').textContent = x.top[1]; return; }
   else if (s === 'own') {
     const o = S.own;
@@ -868,7 +906,7 @@ const scene = () => {
 const render = () => {
   document.body.classList.toggle('live', S.step === 'race' && ['count', 'ask', 'show'].includes(R?.phase));
   const x = t(), busy = S.step === 'start' && ['a1', 'a2', 'b1', 'quiz'].includes(S.phase), had = document.activeElement?.id;
-  document.documentElement.lang = S.lang; $('title').textContent = x.title;
+  document.documentElement.lang = S.lang; $('title').textContent = document.title = x.title;
   $('lang').textContent = S.lang === 'en' ? 'Magyar' : 'English'; $('lang').lang = S.lang === 'en' ? 'hu' : 'en';
   const inTry = TRY.includes(S.step), tab = (id, on, name) => `<button type="button" id="n-${id}" data-go="${id}" ${on ? 'aria-current="page"' : ''}>${name}</button>`;
   $('nav').innerHTML = [['own', x.top[0]], ...(online ? [['race', x.race]] : []), ['film', x.top[1]], ['try', x.top[2]], ['facts', x.top[3]]].map(([s, name]) => tab(s, s === 'try' ? inTry : s === S.step, name)).join('');
@@ -876,11 +914,11 @@ const render = () => {
   const k = TRY.indexOf(S.step);
   $('panel').innerHTML = PANEL[S.step](x) + (inTry && !busy ? `<div class="row foot">${k ? `<button type="button" id="back" data-go="${TRY[k - 1]}">${x.back}</button>` : '<span></span>'}${k < TRY.length - 1 ? `<button type="button" ${k ? 'class="main"' : ''} id="next" data-go="${TRY[k + 1]}">${x.next}</button>` : ''}</div>` : '');
   $('main').hidden = S.step === 'facts'; $('main').className = S.step + (inTry ? ' sub' : '') + (S.step === 'own' && !S.own ? ' idle' : '');
-  $('full').hidden = !document.fullscreenEnabled || S.step === 'facts'; $('full').textContent = x.full; $('truth').hidden = S.step !== 'facts';
+  document.body.classList.toggle('big', !!S.big && S.step !== 'facts'); $('full').hidden = S.step === 'facts'; $('full').textContent = S.big ? x.small : x.full; $('full').setAttribute('aria-pressed', !!S.big); $('truth').hidden = S.step !== 'facts';
   $('truth').innerHTML = `<h2>${x.factsT}</h2>${x.groups.map(([h, v, tag, items]) => `<section class="group"><h2 style="font-size:26px">${h}</h2><ul class="claims">${items.map(([c, d]) => `<li class="glass-panel"><span class="tag ${v}">${tag}</span><h3>${c}</h3><p>${d}</p></li>`).join('')}</ul></section>`).join('')}`;
   scene();
   if (S.phase === 'quiz' && busy && !S.said) $('guess').focus({preventScroll:true}); else if (S.step === 'own' && $('mine') && !$(had)) $('mine').focus({preventScroll:true}); else if (had) $(had)?.focus({preventScroll:true});
-  if (busy && S.phase !== 'quiz') later(tick, 3000);
+  if (busy && S.phase !== 'quiz' && !S.hold) later(tick, 3000);
 };
 const go = step => {
   clearTimeout(timer); stopFilm(); S.said = null; if (step === 'try') step = 'start';
@@ -890,7 +928,6 @@ const go = step => {
   // Scenes with a before and after play themselves once on entry
   if (S.step === 'recall' || S.step === 'mix') { S[S.step] = calm ? 1 : 0; if (!calm) later(() => { S[S.step] = 1; render(); }, 2600); }
   if (S.step === 'forget') { S.time = 0; if (!calm) { const run = () => { if (S.time < 6) { setTime(S.time + 1); later(run, 1100); } }; later(run, 1500); } }
-  if (S.step === 'film' && !calm) playFilm();
   render(); reveal(); scrollTo(0, 0);
   for (const id of ['panel', 'truth']) { const e = $(id); e.classList.remove('enter'); void e.offsetWidth; e.classList.add('enter'); }
   if (location.hash.slice(1) !== S.step) location.hash = S.step;
@@ -898,7 +935,14 @@ const go = step => {
 const reveal = () => { for (const id of ['nav', 'sub']) { const b = $(id).querySelector('[aria-current]'); if (b) $(id).scrollLeft = b.offsetLeft - $(id).offsetLeft - 16; } };
 const setTime = v => { S.time = v; $('time').value = v; $('time').setAttribute('aria-valuetext', t().times[v]); $('timeName').textContent = t().times[v]; scene(); };
 
+// Full screen: the picture and its panel take the whole page; real full screen comes on top where the browser allows it
+const setBig = on => {
+  S.big = on; render();
+  if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen();
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && S.big) { S.big = false; render(); } });
 document.addEventListener('click', e => {
+  if (S.step === 'film' && e.target.closest('#stage')) return toggleFilm();
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) go(d.go);
   else if (d.opt) pickOption(+d.opt);
@@ -910,8 +954,8 @@ document.addEventListener('click', e => {
   else if (b.id === 'challenge') { S.pickSet = S.own.id; go('race'); }
   else if (d.copy) copyOut(toLines(S.sets.find(s => s.id === d.copy)), d.copy);
   else if (d.set) { clearTimeout(timer); S[d.set] = +d.v; render(); }
-  else if (d.day) { const n = +d.day; if (S.plan.length < 4) S.plan.push(n); else if (S.plan.includes(n)) S.plan = S.plan.filter(p => p !== n); else S.plan = [...S.plan.slice(1), n]; render(); }
-  else if (b.id === 'clear') { S.plan = []; render(); }
+  else if (d.day) { const n = +d.day; S.over = S.plan.length >= 4; if (!S.over) S.plan.push(n); render(); }
+  else if (b.id === 'clear') { S.plan = []; S.over = false; render(); }
   else if (b.id === 'reveal') { S.shown = !S.shown; render(); }
   else if (b.id === 'learn') { if (S.step !== 'start') go('start'); learn(); }
   else if (b.id === 'retry') { S.typed = {}; S.score = null; S.deck.ask = shuffle(S.deck.ask); render(); }
@@ -920,8 +964,13 @@ document.addEventListener('click', e => {
   else if (b.id === 'other') { S.own = null; render(); }
   else if (b.id === 'sample') { const [name, qa] = BONES[S.lang]; begin(qa.map(([q, a, w]) => ({q, a, s:'', ...(w && {w})})), name); }
   else if (b.id === 'check2') checkMine();
-  else if (b.id === 'full') $('main').requestFullscreen().catch(() => { $('full').hidden = true; });
-  else if (b.id === 'play') { if (playing()) stopFilm(); else playFilm(); }
+  else if (b.id === 'full') setBig(!S.big);
+  else if (b.id === 'play') toggleFilm();
+  else if (b.id === 'restart') { stopFilm(); S.ft = 0; playFilm(); }
+  else if (d.cut) seek(CUTS[+d.cut]);
+  else if (b.id === 'hold') { S.hold = !S.hold; if (S.hold) clearTimeout(timer); render(); }
+  else if (b.id === 'prevW') { if (S.i) S.i--; else { S.phase = S.phase === 'b1' ? 'a2' : 'a1'; S.i = 3; } render(); }
+  else if (b.id === 'nextW') tick();
   else if (d.ask) { S.own = S.sets.find(s => s.id === d.ask); round('due'); }
   else if (d.del) { if (S.sure === d.del) { S.sets = S.sets.filter(s => s.id !== d.del); S.sure = ''; save(); } else S.sure = d.del; render(); }
   else if (b.id === 'noPhotos') { photos = []; render(); }
@@ -933,7 +982,8 @@ document.addEventListener('input', e => {
   const i = e.target;
   if (i.id === 'time') { clearTimeout(timer); setTime(+i.value); }
   else if (i.id === 'zipper') { S.zip = +i.value; drawZip(); }
-  else if (i.id === 'ft') { stopFilm(); S.ft = +i.value; frame(S.ft); $('play').textContent = S.ft >= END ? t().again2 : t().play; }
+  else if (i.id === 'ft') { stopFilm(); seek(+i.value); }
+  else if (i.id === 'speed') S.speed = +i.value;
   else if (i.id === 'mat') S.mat = i.value;
   else if (i.id === 'count') S.count = +i.value;
   else if (i.id === 'me') { S.me = i.value; save(); }
@@ -952,10 +1002,10 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'own'
 
 const boot = d => {
   try { const m = JSON.parse(localStorage.getItem(KEY)); if (m) { if (T[m.lang]) S.lang = m.lang; if (m.deck?.at) S.deck = m.deck; if (typeof m.me === 'string') S.me = m.me; if (Array.isArray(m.sets)) S.sets = m.sets.filter(o => o?.list?.length); else if (m.own?.list?.length) S.sets = [{id:'first', name:t().matL, list:m.own.list, last:null}]; } } catch {}
-  if (d?.S?.sets) Object.assign(S, d.S, {said:null}, ['a1', 'a2', 'b1', 'quiz'].includes(d.S.phase) ? {phase:'idle', deck:null, i:0} : {}, {fb:null});
+  if (d?.S?.sets) Object.assign(S, d.S, {said:null, big:false}, ['a1', 'a2', 'b1', 'quiz'].includes(d.S.phase) ? {phase:'idle', deck:null, i:0} : {}, {fb:null});
   else if (STEPS.includes(location.hash.slice(1)) && location.hash !== '#race') S.step = location.hash.slice(1);
   if (S.own) S.own = S.sets.find(o => o.id === S.own.id) || null;
-  render(); reveal(); if (S.step === 'film' && !calm) { playFilm(); }
+  render(); reveal();
   if (!window.claude && location.protocol.startsWith('http')) fetch('/api/rooms').then(r => r.json()).then(r => {
     if (r.rooms !== true) return; online = true;
     const join = new URLSearchParams(location.search).get('join'), kept = seat.get();
