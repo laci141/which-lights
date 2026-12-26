@@ -21,21 +21,33 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   const host = await player(names[0], wide);
   await shot(host, 'start');
   await host.click('#open');
-  const code = await host.textContent('.code');
+  const code = (await host.textContent('.code')).replace(/\D/g, '');
   assert.ok(await host.isDisabled('#go'), 'one player alone cannot start');
-  const others = await Promise.all(names.slice(1).map((n, i) => player(n, i === 0 ? phone : wide, `/?join=${code}`)));
-  for (const p of others) { await p.click('#join button'); await p.waitForSelector('.code'); }
+  const pin = await host.textContent('#pinShown');
+  const others = await Promise.all(names.slice(1).map((n, i) => player(n, i === 0 ? phone : wide, `/#join=${code}`)));
+  for (const [i, p] of others.entries()) {
+    await p.fill('#pin', pin);
+    await p.click('#join button');
+    const yes = host.locator('[data-let]');
+    await yes.waitFor();
+    assert.equal(await p.isVisible('.code'), false, 'nobody gets in without the host');
+    if (i === 1) await shot(host, 'door');
+    await yes.click();
+    await p.waitForSelector('.code');
+  }
   const all = [host, ...others];
   await host.waitForFunction(() => document.querySelectorAll('.pl').length === 8);
   await shot(host, 'lobby');
-  const ninth = await player('Ninth', wide, `/?join=${code}`);
+  const ninth = await player('Ninth', wide, `/#join=${code}`);
+  await ninth.fill('#pin', pin);
   await ninth.click('#join button');
   await ninth.waitForSelector('p.no:not(:empty)');
   assert.match(await ninth.textContent('p.no'), /eight/);
-  const nowhere = await player('Lost', phone, '/?join=BBBB');
+  const nowhere = await player('Lost', phone, '/#join=' + '1'.repeat(32));
+  await nowhere.fill('#pin', pin);
   await nowhere.click('#join button');
   await nowhere.waitForSelector('p.no:not(:empty)');
-  assert.match(await nowhere.textContent('p.no'), /no room/);
+  assert.match(await nowhere.textContent('p.no'), /Code 1 is wrong.*Tries left: \d/);
 
   await host.click('#go');
   await host.waitForSelector('#cnt');

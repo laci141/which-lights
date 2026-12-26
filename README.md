@@ -29,7 +29,9 @@ Files to try are in [`public/examples`](public/examples). The text, Word and PDF
 
 The room asks the questions, keeps the time (20 seconds each) and counts. The right option leaves the server only when the question is over. Most lamps win; with equal lamps the shorter answering time. A player who loses the connection comes back to the same place. Names and questions are deleted about ten minutes after everybody has left.
 
-A room is private: only people with its code or link get in. Its host can tick "Public room"; then the Race tab lists it for everybody, with the host's name, the name of the questions, the number of players and whether it is racing.
+A room has two codes of 32 random digits. The first is also in the invitation link, the second is not and should be sent somewhere else. Whoever has both comes to a waiting room, and the host lets them in or not; the host can also remove a player, which changes the second code. After three wrong codes an internet connection has to wait four hours. Codes that are too short or mixed up are noticed in the browser and cost no try.
+
+Rooms are private. Their host can tick "Public room"; then the Race tab lists it with the host's name, the name of the questions, the number of players and whether it is racing. Anybody may then ask to join without the codes.
 
 ## Run
 

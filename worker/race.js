@@ -50,6 +50,13 @@ export function deal(list, random = Math.random) {
   });
 }
 
+/** Counts tries within a span of time that starts with the first one. */
+export function attempt(log, span, now = Date.now()) {
+  const live = log && now - log.since < span ? log : { n: 0, since: now };
+  return { n: live.n + 1, since: live.since };
+}
+export const tooMany = (log, span, most, now = Date.now()) => !!log && now - log.since < span && log.n >= most;
+
 /** What strangers see of a public room, or null when there is nothing to show. The right answers and other names stay out. */
 export function notice(room, online) {
   if (!room?.open || !online.length) return null;

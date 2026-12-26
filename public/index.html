@@ -106,7 +106,7 @@ details{margin-block:16px;border:1px solid rgba(255,226,180,.28);border-radius:1
 .race .opts button:disabled{opacity:1}.race .opts .mine{outline:3px solid var(--lit);outline-offset:1px}
 .race .opts .yes{background:var(--mint);color:#24300f;border-color:var(--mint)}.race .opts .bad{background:#8a3422;border-color:var(--pink)}
 .race ol{list-style:none;margin:16px 0;padding:0}.race ol li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(255,226,180,.18)}.race ol li>span:nth-child(2){flex:1;overflow-wrap:anywhere}
-.code{font:700 clamp(44px,6vw,68px)/1 Gabarito,Figtree,sans-serif;letter-spacing:.12em;margin:14px 0}
+.code{font:600 clamp(19px,1.7vw,23px)/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.28);user-select:all;overflow-wrap:break-word}
 .time{height:10px;border-radius:5px;background:rgba(255,226,180,.18);overflow:hidden}.time i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#c9562f,#ee8a45,#ffd685);transform-origin:left;animation:time linear both}@keyframes time{to{transform:scaleX(0)}}
 @media(max-width:820px){main.race #stage{max-height:44vh}
 /* While a question runs, a phone shows only the towers and the four answers */
@@ -224,10 +224,10 @@ en:{
   upYes:site=>['<b>Word:</b> .docx', '<b>PDF:</b> also long ones and scanned books', '<b>E-book:</b> .epub without copy protection', '<b>Text:</b> .txt, .md, .csv, or simply pasted', '<b>Photos of printed pages:</b> .jpg, .png, .webp'+(site?', read on your device':'')],
   files4:[['human-bones.txt',['Text: human bones, 8 questions','works at once, no Claude needed']],['https://www.nasa.gov/sites/default/files/files/Our_Solar_System_Lithograph.pdf',['PDF: our solar system','by NASA, 2 pages, from 2013, so its number of moons is out of date']],['human-skeleton.jpg',['Picture: human skeleton with names','by LadyofHats, public domain']],['emberi-csontok.docx',['Word: human bones, in Hungarian','made for this page']]], copyQ:'Copy questions', copied:'Copied', reqB:'Copy the request and open Claude', howH:'Who writes the questions?', howA:'Claude: better questions', howAP:'Claude cannot be reached from this page by itself. You need a Claude account, a free one is enough.', byHand:'Copying was not allowed. Copy this text yourself:', step2:'The request is copied. In <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a> paste it (Ctrl+V), send it, and copy the whole reply.', replyL:'Paste the reply here, and the quiz starts', useReply:'Start the quiz', howB:'Right now, without Claude', howBP:'Simple questions: a word or number is missing from a sentence of your material.', gapsB:'Make simple questions', challenge:'Race others with these',
   siteP:'Paste your notes or add a file, then press “Make my questions”. You answer from memory, and each question returns on a later day. Ready lines such as "question = answer" start at once.', sitePriv:'The questions stay in this browser and do not move to other devices.',
-  race:'Race', raceH:'Race your friends', raceP:'Two to eight players get the same questions at the same time, each on their own phone or computer. Every right answer lights a lamp in your tower.', meL:'Your name', newRace:'Start a room', setL:'Questions', openB:'Open the room', joinH:'Join with a code', joinB:'Join', codeL:'Room code', racePriv:'Names and questions go to the room on the server. They are deleted about ten minutes after everybody has left.',
-  roomsH:'Public rooms', roomsWait:'Looking for rooms…', roomsNone:'No public room is open right now. Open one yourself and tick “Public room”.', roomsN:(p, r)=>`${p === 1 ? '1 person' : p + ' people'} in ${r === 1 ? '1 public room' : r + ' public rooms'} right now`, roomSays:(n, s)=>`${n} of 8 players · ${{waiting:'waiting, you can join', full:'full', playing:'racing now'}[s]}`, pubL:'Public room', pubN:'Everybody on this page sees your name, the name of the questions and the number of players, and can join.', pubOn:'This is a public room: strangers can join too.',
-  raceNote:{joining:'Connecting…', again:'Connection lost, trying again…', lost:'The room could not be reached. Check your internet and try again.', missing:'There is no room with this code.', full:'This room already has eight players.', running:'This race has already started. Join when it is over.', moved:'You continued this race in another window.', few:'These questions cannot make four different options. Use at least four with different answers.'},
-  lobbyH:'Send this code to the others', qN:n=>`${n} questions`, copyL:'Copy the invitation link', here:n=>n===1?'1 player is here.':`${n} players are here.`, alone:'At least one more player has to join.', waitHost:n=>`Waiting for ${n} to start.`, startB:'Start the race', rematch:'Race again', leave:'Leave', ready:'Get ready', rules:'You have 20 seconds for each question. Most lamps win. With equal lamps the faster one wins.',
+  race:'Race', raceH:'Race your friends', raceP:'Two to eight players get the same questions at the same time, each on their own phone or computer. Every right answer lights a lamp in your tower.', meL:'Your name', newRace:'Start a room', setL:'Questions', openB:'Open the room', joinH:'Join with a code', joinB:'Join', codeL:'Room code', racePriv:'Names and questions go to the room on the server. They are deleted about ten minutes after everybody has left. To stop guessing, a scrambled form of your internet address is kept for up to four hours.',
+  roomsH:'Public rooms', roomsWait:'Looking for rooms…', roomsNone:'No public room is open right now. Open one yourself and tick “Public room”.', roomsN:(p, r)=>`${p === 1 ? '1 person' : p + ' people'} in ${r === 1 ? '1 public room' : r + ' public rooms'} right now`, roomSays:(n, s)=>`${n} of 8 players · ${{waiting:'waiting, you can ask to join', full:'full', playing:'racing now'}[s]}`, pubL:'Public room', pubN:'Everybody on this page sees your name, the name of the questions and the number of players, and can ask to join. You let them in.', pubOn:'This is a public room: strangers can ask to join too.', doorH:'Knock, knock', doorP:'The host has to let you in. This page changes by itself when that happens.', wantsIn:'wants to join', letIn:'Let in', refuse:'No', kick:'Remove', playersH:'Players',
+  raceNote:{joining:'Connecting…', again:'Connection lost, trying again…', lost:'The room could not be reached. Check your internet and try again.', missing:'There is no open room with this code.', wrong:s=>`Code 1 is wrong. Please copy it again. Tries left: ${s.left}.`, pin:s=>`Code 2 is wrong. Ask the host for it and copy it again. Tries left: ${s.left}.`, short:s=>`Both codes have 32 digits. Code 1 has ${s.have[0]} now, code 2 has ${s.have[1]}. This did not cost a try.`, twice:'The same code is in both fields. Code 2 is a different one. This did not cost a try.', declined:'The host did not let you in.', out:'The host removed you from this room.', slow:'Three wrong codes: this connection has to wait 4 hours. If the host refused you several times, it is 1 hour.', full:'This room already has eight players.', running:'This race has already started. Join when it is over.', moved:'You continued this race in another window.', few:'These questions cannot make four different options. Use at least four with different answers.'},
+  lobbyH:'Invite the others', qN:n=>`${n} questions`, copyL:'Copy the invitation link', copyCode:'Copy code 1', codeOne:'Code 1: 32 digits, or the invitation link', pinL:'Code 2: 32 digits', pinN:'It is not in the link. Send it somewhere else, for example the link in Messenger and this one as a text message.', copyPin:'Copy code 2', careful:'Take care: after 3 wrong codes you have to wait 4 hours.', here:n=>n===1?'1 player is here.':`${n} players are here.`, alone:'At least one more player has to join.', waitHost:n=>`Waiting for ${n} to start.`, startB:'Start the race', rematch:'Race again', leave:'Leave', ready:'Get ready', rules:'You have 20 seconds for each question. Most lamps win. With equal lamps the faster one wins.',
   youWin:'You won!', wins:n=>`${n} won!`, draw:'It is a draw', lampsN:n=>n===1?'1 lamp':`${n} lamps`, tie:'With equal lamps the shorter answering time decides.', learnH:'Worth another look', gotIt:'Right, your lamp is on.', notIt:'Not this time.', late:'Time is up.', waitN:(a,b)=>`${a} of ${b} have answered.`, spread:'Spread out', back2:'All my sets', play:'Play', pause:'Pause', again2:'Play again', filmT:'Position in the animation', cuts:'Chapters', restart:'Start over', speed:'Speed', goOn:'Continue', planFull:'The plan is full. Clear it to place them again.', timeOf:s=>`${s} of 60 seconds`, keys:'Keys: Space plays and pauses, the arrows jump 5 seconds, F is full screen. A click on the picture also plays and pauses.', toQuiz:'Quiz me on my own material',
   film:[
    ['Two students, one text','Both read it once. Every new thing they learn lights a window.',''],
@@ -305,10 +305,10 @@ hu:{
   upYes:site=>['<b>Word:</b> .docx', '<b>PDF:</b> hosszú és beszkennelt könyv is', '<b>E-könyv:</b> .epub, ha nincs rajta másolásvédelem', '<b>Szöveg:</b> .txt, .md, .csv, vagy egyszerűen bemásolva', '<b>Fotó nyomtatott oldalról:</b> .jpg, .png, .webp'+(site?', a te gépeden olvasom le':'')],
   files4:[['emberi-csontok.txt',['Szöveg: emberi csontok, 8 kérdés','rögtön működik, Claude nélkül']],['emberi-csontok.docx',['Word: emberi csontok','ehhez a laphoz készült']],['emberi-csontok.pdf',['PDF: emberi csontok','ugyanaz PDF-ben']],['https://www.nasa.gov/sites/default/files/files/Our_Solar_System_Lithograph.pdf',['PDF: a Naprendszer, angolul','a NASA-tól, 2 oldal, 2013-as, ezért a holdak száma már elavult']],['human-skeleton.jpg',['Kép: emberi csontváz angol nevekkel','LadyofHats rajza, közkincs']]], copyQ:'Kérdések másolása', copied:'Másolva', reqB:'Kérés másolása és Claude megnyitása', howH:'Ki írja a kérdéseket?', howA:'Claude: jobb kérdések', howAP:'Ez az oldal magától nem éri el Claude-ot. Claude-fiók kell hozzá, az ingyenes is elég.', byHand:'Nem engedte a másolást. Másold ki te ezt a szöveget:', step2:'A kérés ki van másolva. <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude-ban</a> illeszd be (Ctrl+V), küldd el, és másold ki a teljes választ.', replyL:'Ide illeszd be a választ, és indul a kikérdezés', useReply:'Kikérdezés indítása', howB:'Azonnal, Claude nélkül', howBP:'Egyszerű kérdések: az anyagod egy-egy mondatából hiányzik egy szó vagy szám.', gapsB:'Egyszerű kérdéseket kérek', challenge:'Versenyezz ezekből másokkal',
   siteP:'Másold be a jegyzeted, vagy tölts fel egy fájlt, aztán nyomd meg a „Készíts kérdéseket” gombot. Fejből válaszolsz, és minden kérdés visszajön egy későbbi napon. A kész „kérdés = válasz” sorok azonnal indulnak.', sitePriv:'A kérdések ebben a böngészőben maradnak, más eszközre nem kerülnek át.',
-  race:'Verseny', raceH:'Versenyezz a barátaiddal', raceP:'Kettőtől nyolc játékosig mindenki ugyanazt a kérdést kapja egyszerre, a saját telefonján vagy gépén. Minden helyes válasz lámpát gyújt a tornyodban.', meL:'A neved', newRace:'Nyiss szobát', setL:'Kérdések', openB:'Szoba nyitása', joinH:'Belépés kóddal', joinB:'Belépek', codeL:'Szobakód', racePriv:'A nevek és a kérdések a szerveren lévő szobába kerülnek. Nagyjából tíz perccel azután törlődnek, hogy mindenki kilépett.',
-  roomsH:'Nyilvános szobák', roomsWait:'Szobák keresése…', roomsNone:'Most nincs nyitott nyilvános szoba. Nyiss egyet te, és jelöld be, hogy „Nyilvános szoba”.', roomsN:(p, r)=>`Most ${p} ember van ${r} nyilvános szobában`, roomSays:(n, s)=>`${n} játékos a 8-ból · ${{waiting:'vár, beléphetsz', full:'megtelt', playing:'épp versenyeznek'}[s]}`, pubL:'Nyilvános szoba', pubN:'A lapon mindenki látja a nevedet, a kérdéssor nevét és a létszámot, és bárki beléphet.', pubOn:'Ez nyilvános szoba: idegenek is beléphetnek.',
-  raceNote:{joining:'Kapcsolódás…', again:'Megszakadt a kapcsolat, újrapróbálom…', lost:'Nem érem el a szobát. Nézd meg az internetet, és próbáld újra.', missing:'Nincs szoba ezzel a kóddal.', full:'Ebben a szobában már nyolcan vannak.', running:'Ez a verseny már elindult. Lépj be, ha vége.', moved:'Ezt a versenyt egy másik ablakban folytattad.', few:'Ezekből a kérdésekből nem jön ki négy különböző válasz. Legalább négy kérdés kell, eltérő válaszokkal.'},
-  lobbyH:'Küldd el ezt a kódot a többieknek', qN:n=>`${n} kérdés`, copyL:'Meghívó link másolása', here:n=>`${n} játékos van itt.`, alone:'Még legalább egy játékosnak be kell lépnie.', waitHost:n=>`${n} indítja a versenyt.`, startB:'Indul a verseny', rematch:'Új verseny', leave:'Kilépés', ready:'Készülj', rules:'Minden kérdésre 20 másodperced van. A legtöbb lámpa nyer. Egyforma lámpaszámnál a gyorsabb nyer.',
+  race:'Verseny', raceH:'Versenyezz a barátaiddal', raceP:'Kettőtől nyolc játékosig mindenki ugyanazt a kérdést kapja egyszerre, a saját telefonján vagy gépén. Minden helyes válasz lámpát gyújt a tornyodban.', meL:'A neved', newRace:'Nyiss szobát', setL:'Kérdések', openB:'Szoba nyitása', joinH:'Belépés kóddal', joinB:'Belépek', codeL:'Szobakód', racePriv:'A nevek és a kérdések a szerveren lévő szobába kerülnek. Nagyjából tíz perccel azután törlődnek, hogy mindenki kilépett. A kódok találgatása ellen az internetcímed összekevert alakja legfeljebb négy óráig megmarad.',
+  roomsH:'Nyilvános szobák', roomsWait:'Szobák keresése…', roomsNone:'Most nincs nyitott nyilvános szoba. Nyiss egyet te, és jelöld be, hogy „Nyilvános szoba”.', roomsN:(p, r)=>`Most ${p} ember van ${r} nyilvános szobában`, roomSays:(n, s)=>`${n} játékos a 8-ból · ${{waiting:'vár, kérhetsz belépést', full:'megtelt', playing:'épp versenyeznek'}[s]}`, pubL:'Nyilvános szoba', pubN:'A lapon mindenki látja a nevedet, a kérdéssor nevét és a létszámot, és bárki kérhet belépést. Te engeded be.', pubOn:'Ez nyilvános szoba: idegenek is kérhetnek belépést.', copyCode:'1. kód másolása', codeOne:'1. kód: 32 számjegy, vagy a meghívó link', pinL:'2. kód: 32 számjegy', pinN:'Ez nincs benne a linkben. Máshol küldd el, például a linket Messengeren, ezt pedig SMS-ben.', copyPin:'2. kód másolása', careful:'Figyelj oda: 3 rossz kód után 4 órát várni kell.', doorH:'Kopp, kopp', doorP:'A szoba gazdája enged be. Amint ez megvan, a lap magától továbblép.', wantsIn:'be szeretne lépni', letIn:'Beengedem', refuse:'Nem', kick:'Kiteszem', playersH:'Játékosok',
+  raceNote:{joining:'Kapcsolódás…', again:'Megszakadt a kapcsolat, újrapróbálom…', lost:'Nem érem el a szobát. Nézd meg az internetet, és próbáld újra.', missing:'Nincs nyitott szoba ezzel a kóddal.', wrong:s=>`Az 1. kód rossz. Másold ki újra. Hátralévő próbák: ${s.left}.`, pin:s=>`A 2. kód rossz. Kérd el a gazdától, és másold ki újra. Hátralévő próbák: ${s.left}.`, short:s=>`Mindkét kód 32 számjegy. Az 1. kód most ${s.have[0]}, a 2. kód ${s.have[1]} számjegy. Ez nem számított próbának.`, twice:'Mindkét mezőben ugyanaz a kód van. A 2. kód egy másik. Ez nem számított próbának.', declined:'A gazda most nem engedett be.', out:'A gazda kitett ebből a szobából.', slow:'Három rossz kód volt, ezért erről a netről 4 órát várni kell. Ha a gazda utasított el többször, akkor 1 órát.', full:'Ebben a szobában már nyolcan vannak.', running:'Ez a verseny már elindult. Lépj be, ha vége.', moved:'Ezt a versenyt egy másik ablakban folytattad.', few:'Ezekből a kérdésekből nem jön ki négy különböző válasz. Legalább négy kérdés kell, eltérő válaszokkal.'},
+  lobbyH:'Hívd meg a többieket', qN:n=>`${n} kérdés`, copyL:'Meghívó link másolása', here:n=>`${n} játékos van itt.`, alone:'Még legalább egy játékosnak be kell lépnie.', waitHost:n=>`${n} indítja a versenyt.`, startB:'Indul a verseny', rematch:'Új verseny', leave:'Kilépés', ready:'Készülj', rules:'Minden kérdésre 20 másodperced van. A legtöbb lámpa nyer. Egyforma lámpaszámnál a gyorsabb nyer.',
   youWin:'Nyertél!', wins:n=>`${n} nyert!`, draw:'Döntetlen', lampsN:n=>`${n} lámpa`, tie:'Egyforma lámpaszámnál a rövidebb válaszidő dönt.', learnH:'Ezeket nézd át újra', gotIt:'Helyes, ég a lámpád.', notIt:'Ez most nem jött össze.', late:'Lejárt az idő.', waitN:(a,b)=>`${b} játékosból ${a} már válaszolt.`, spread:'Elosztva', back2:'Összes anyagom', play:'Lejátszás', pause:'Szünet', again2:'Újra', filmT:'Hol tart az animáció', cuts:'Fejezetek', restart:'Elölről', speed:'Sebesség', goOn:'Folytatás', planFull:'Tele van a terv. A törléssel kezdheted újra.', timeOf:s=>`${String(s).replace('.', ',')} másodperc a 60-ból`, keys:'Billentyűk: a szóköz indít és megállít, a nyilak 5 másodpercet ugranak, az F a teljes képernyő. A képre kattintva is indul és megáll.', toQuiz:'Kérdezz ki a saját anyagomból',
   film:[
    ['Két diák, egy szöveg','Mindketten elolvassák egyszer. Minden új tudás felgyújt egy ablakot.',''],
@@ -338,7 +338,7 @@ hu:{
 }};
 
 // ---------- state ----------
-const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:'', how:false, sent:'', reply:'', ocr:'', pub:false, rooms:null};
+const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:'', how:false, sent:'', reply:'', ocr:'', pub:false, rooms:null, kick:-1, pin:'', left:0, have:[0, 0]};
 const t = () => T[S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({lang:S.lang, deck:S.deck, sets:S.sets, me:S.me, ocr:S.ocr})); } catch {} };
@@ -644,7 +644,8 @@ const grade = () => { const hit = ids => ids.filter(i => same(S.typed[i] || '', 
 const MAX = 60000, HOME = 'https://which-lights.laszlokasa6.workers.dev/';
 let ask = null, asking = Promise.resolve(), photos = [], ctl = null, reading = false;
 const drawOwn = () => { if (S.step === 'own') render(); };
-const script = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.append(e); });
+// The browser runs a library only if it is exactly the file that was checked (sha384)
+const script = (src, sum) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.integrity = 'sha384-' + sum; e.crossOrigin = 'anonymous'; e.onload = ok; e.onerror = no; document.head.append(e); });
 // A file that is too long for one quiz becomes a book: units (pages, chapters or pieces) of which a part is taken at a time
 let book = null, job = null;
 const tidy = s => s.replace(/\r/g, '').replace(/(\p{Ll})[-\u00ad]\n(\p{Ll})/gu, '$1$2').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -663,7 +664,7 @@ const addText = (name, text, units, pages = false) => {
 };
 const pdf = async file => {
   const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', name = file.name.replace(/\.[^.]+$/, '');
-  if (!window.pdfjsLib) await script(base + 'pdf.min.js');
+  if (!window.pdfjsLib) await script(base + 'pdf.min.js', '/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e');
   pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
   const doc = await pdfjsLib.getDocument({data:await file.arrayBuffer(), isEvalSupported:false}).promise, kept = {};
   const text = async n => kept[n] ??= tidy((await (await doc.getPage(n)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join(''));
@@ -697,7 +698,7 @@ const sections = (root, cutAt) => {
   walk(root); return out.map(o => ({title:o.title, text:tidy(o.text)})).filter(o => o.text);
 };
 const word = async file => {
-  if (!window.mammoth) await script('https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js');
+  if (!window.mammoth) await script('https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js', '8NWE3bZDrmRI4IePMoQaEoLhAQ1MmRMJkdNgnGiHRFanTqsFKr0TmK6aSZvFJ/PO');
   const arrayBuffer = await file.arrayBuffer(), text = (await mammoth.extractRawText({arrayBuffer})).value.replace(/\n{2,}/g, '\n').trim(), name = file.name.replace(/\.[^.]+$/, '');
   if (!text) { S.msg = 'read'; return; }
   if (text.length <= MAX) return addText(name, text);
@@ -705,7 +706,7 @@ const word = async file => {
   addText(name, text, () => sections(new DOMParser().parseFromString(html, 'text/html').body, /^h[12]$/i).flatMap(o => pieces(o.text, o.title, 20000)));
 };
 const epub = async file => {
-  if (!window.JSZip) await script('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  if (!window.JSZip) await script('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', '+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG');
   const zip = await JSZip.loadAsync(await file.arrayBuffer()), xml = async path => new DOMParser().parseFromString(await zip.file(path).async('string'), 'application/xml'), all = (d, name) => [...d.getElementsByTagNameNS('*', name)];
   const at = (base, href) => decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1));
   const opf = all(await xml('META-INF/container.xml'), 'rootfile')[0].getAttribute('full-path'), pack = await xml(opf);
@@ -726,7 +727,7 @@ const epub = async file => {
 // Reads printed text from pictures on this device. Several pages are read at once where the device has room for it.
 const readPictures = async (pictures, enough = () => false) => {
   const mine = job = {n:0, of:pictures.length, stop:false}, out = []; drawOwn();
-  if (!window.Tesseract) await script('https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js');
+  if (!window.Tesseract) await script('https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js', '2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM');
   let next = 0;
   const reader = () => Tesseract.createWorker(S.ocr, 1, {errorHandler() {}}), more = () => next < pictures.length && !mine.stop && !enough(out);
   const read = async made => {
@@ -957,19 +958,22 @@ const PANEL = {
 // The rooms need the server in worker/, so this part shows up only where that answers.
 let online = false, ws = null, tries = 0, R = null; // R: the state of the room as last told, plus our own deadline
 const seat = { get() { try { return JSON.parse(sessionStorage.getItem('race')); } catch { return null; } }, set(v) { try { if (v) sessionStorage.setItem('race', JSON.stringify(v)); else sessionStorage.removeItem('race'); } catch {} } };
+let atDoor = false; // the host has not let us in yet
 let mine = null; // {code, key} of our place in a room
 const say = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const drawRace = () => { if (S.step === 'race') render(); };
-const quit = why => { const old = ws; ws = null; if (old) { try { old.send('{"t":"leave"}'); } catch {} old.close(); } mine = null; R = null; seat.set(null); S.note = why || ''; drawRace(); askRooms(); };
-const enter = code => {
-  if (mine?.code !== code) mine = {code, key:crypto.randomUUID()};
+const quit = why => { const old = ws; ws = null; if (old) { try { old.send('{"t":"leave"}'); } catch {} old.close(); } mine = null; R = null; atDoor = false; seat.set(null); S.note = why || ''; drawRace(); askRooms(); };
+const enter = (code, pin = '') => {
+  if (mine?.code !== code) mine = {code, key:crypto.randomUUID(), pin};
   seat.set(mine); S.note = 'joining';
-  const link = ws = new WebSocket(`${location.protocol === 'http:' ? 'ws' : 'wss'}://${location.host}/api/rooms/${code}?key=${mine.key}&name=${encodeURIComponent(S.me)}`);
+  const link = ws = new WebSocket(`${location.protocol === 'http:' ? 'ws' : 'wss'}://${location.host}/api/rooms/${code}`);
+  link.onopen = () => link.send(JSON.stringify({t:'hello', key:mine.key, name:S.me, pin:mine.pin}));
   link.onmessage = e => {
     if (link !== ws) return; const m = JSON.parse(e.data);
-    if (m.t === 'refused') { ws = null; return quit(m.why); }
+    if (m.t === 'refused') { ws = null; S.left = m.left; return quit(m.why); }
+    if (m.t === 'wait') { tries = 0; S.note = ''; R = null; atDoor = true; return drawRace(); }
     if (m.t !== 'state') return;
-    tries = 0; S.note = ''; const old = R; R = Object.assign(m, {until:performance.now() + m.left});
+    tries = 0; S.note = ''; atDoor = false; const old = R; R = Object.assign(m, {until:performance.now() + m.left});
     R.fresh = m.phase === 'show' && old?.phase !== 'show';
     if (m.phase === 'ask' && (old?.pos !== m.pos || old?.phase !== 'ask') && document.activeElement?.id?.startsWith('opt')) document.activeElement.blur(); // Enter must not pick the next answer by accident
     drawRace();
@@ -983,12 +987,13 @@ const enter = code => {
 };
 const openRoom = async () => {
   const set = S.pickSet && S.sets.find(s => s.id === S.pickSet), [name, qa] = BONES[S.lang];
-  S.note = 'joining'; drawRace();
+  S.note = 'joining'; drawRace(); const key = crypto.randomUUID(); // the server knows the host by this key
   try {
-    const got = await fetch('/api/rooms', {method:'POST', body:JSON.stringify(set ? {open:S.pub, name:set.name, list:shuffle(set.list).slice(0, 20).map(({q, a, w}) => ({q, a, w}))} : {open:S.pub, name, list:qa.map(([q, a, w]) => ({q, a, w}))})});
+    const got = await fetch('/api/rooms', {method:'POST', body:JSON.stringify(set ? {key, open:S.pub, name:set.name, list:shuffle(set.list).slice(0, 20).map(({q, a, w}) => ({q, a, w}))} : {key, open:S.pub, name, list:qa.map(([q, a, w]) => ({q, a, w}))})});
     if (got.status === 400) { S.note = 'few'; return drawRace(); }
+    if (got.status === 429) { S.note = 'slow'; return drawRace(); }
     if (!got.ok) throw 0;
-    enter((await got.json()).code);
+    const {code} = await got.json(); mine = {code, key}; enter(code);
   } catch { S.note = 'lost'; drawRace(); }
 };
 // Public rooms: asked for only while somebody looks at the list; the rest of the panel stays as it is, also what is being typed
@@ -1004,8 +1009,14 @@ const askRooms = async () => {
 };
 setInterval(askRooms, 8000);
 document.addEventListener('visibilitychange', askRooms);
-const joinRoom = () => { const code = S.code.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(code)) enter(code); else { S.note = 'missing'; render(); } };
-const invite = () => `${location.origin}/?join=${mine.code}`;
+const plain = code => code.replace(/\D/g, ''), grouped = code => (code.match(/.{1,4}/g) || []).join(' ');
+const joinRoom = () => { // what cannot be right is not sent, so it costs no try
+  const code = plain(S.code.match(/[#?&]join=(\d+)/)?.[1] || S.code), pin = plain(S.pin);
+  if (code.length !== 32 || pin.length !== 32) { S.note = 'short'; S.have = [code.length, pin.length]; return render(); }
+  if (code === pin) { S.note = 'twice'; return render(); }
+  enter(code, pin);
+};
+const invite = () => `${location.origin}/#join=${mine.code}`;
 const copy = async text => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
 const lit = s => s.hits.filter(Boolean).length;
 const secs = () => Math.max(0, Math.ceil((R.until - performance.now()) / 1000));
@@ -1022,20 +1033,27 @@ const raceScene = () => {
   R.fresh = false;
   return R.seats.map(s => `${s.name} ${lit(s)}`).join(', ');
 };
+// Only the host sees who is at the door and may ask somebody to leave
+const doorBox = x => {
+  const rows = R.asking.map(a => `<div class="set"><div><b>${esc(a.name)}</b> ${x.wantsIn}</div><button type="button" class="main" id="ok-${esc(a.id)}" data-let="${esc(a.id)}" aria-label="${x.letIn}: ${esc(a.name)}">${x.letIn}</button><button type="button" id="no-${esc(a.id)}" data-refuse="${esc(a.id)}" aria-label="${x.refuse}: ${esc(a.name)}">${x.refuse}</button></div>`).join('');
+  const here = R.seats.filter(s => !s.me).map(s => `<div class="set"><div>${esc(s.name)}</div><button type="button" id="kick-${s.look}" data-kick="${s.look}" aria-label="${S.kick === s.look ? x.sure : x.kick}: ${esc(s.name)}">${S.kick === s.look ? x.sure : x.kick}</button></div>`).join('');
+  return `<div role="status">${rows}</div>${here ? `<h3 style="margin-top:20px">${x.playersH}</h3>${here}` : ''}`;
+};
 const racePanel = x => {
-  const note = `<p class="${['joining', 'again', ''].includes(S.note || '') ? 'note' : 'no'}" role="status">${S.note ? x.raceNote[S.note] : ''}</p>`;
+  const note = `<p class="${['joining', 'again', ''].includes(S.note || '') ? 'note' : 'no'}" role="status">${S.note ? [].concat(x.raceNote[S.note]).map(o => typeof o === 'function' ? o(S) : o).join('') : ''}</p>`;
+  if (atDoor) return `<h2>${x.doorH}</h2><p role="status">${x.doorP}</p><div class="row"><button type="button" id="leave">${x.leave}</button></div>${note}`;
   const tick = on => `<label class="tick"><input type="checkbox" id="pub" ${on ? 'checked' : ''}><span>${x.pubL}<br><span class="note">${x.pubN}</span></span></label>`;
   if (!R) return `<h2>${x.raceH}</h2><p>${x.raceP}</p><label for="me"><b>${x.meL}</b></label><input type="text" id="me" maxlength="12" value="${esc(S.me)}" autocomplete="off">
     <h3 style="margin-top:26px">${x.newRace}</h3><div class="row" style="align-items:center"><label for="pickSet">${x.setL}</label><select id="pickSet" style="max-width:100%"><option value="">${BONES[S.lang][0]}</option>${S.sets.map(s => `<option value="${esc(s.id)}" ${s.id === S.pickSet ? 'selected' : ''}>${esc(s.name)} (${s.list.length})</option>`).join('')}</select><button type="button" class="main" id="open">${x.openB}</button></div>${tick(S.pub)}
     <h3 style="margin-top:26px">${x.roomsH}</h3><div id="rooms" aria-live="polite">${roomList(x)}</div>
-    <h3 style="margin-top:26px">${x.joinH}</h3><form id="join" class="row"><input type="text" id="code" maxlength="4" value="${esc(S.code)}" placeholder="BCDF" aria-label="${x.codeL}" autocomplete="off" autocapitalize="characters" style="flex:1 1 120px;width:auto;text-transform:uppercase;letter-spacing:.2em"><button>${x.joinB}</button></form>${note}<p class="note">${x.racePriv}</p>`;
-  const me = R.seats.find(s => s.me), here = R.seats.filter(s => s.on).length, leave = `<button type="button" id="leave">${x.leave}</button>`, boss = R.seats.find(s => s.host), start = me?.host ? `<button type="button" class="main" id="go" ${here < 2 ? 'disabled' : ''}>${R.phase === 'over' ? x.rematch : x.startB}</button>` : '';
+    <h3 style="margin-top:26px">${x.joinH}</h3><form id="join"><label for="code"><b>${x.codeOne}</b></label><input type="text" id="code" inputmode="numeric" maxlength="200" value="${esc(S.code)}" placeholder="1234 5678 …" autocomplete="off"><label for="pin" style="display:block;margin-top:12px"><b>${x.pinL}</b></label><input type="text" id="pin" inputmode="numeric" maxlength="60" value="${esc(S.pin)}" placeholder="1234 5678 …" autocomplete="off"><p class="note">${x.careful}</p><div class="row"><button>${x.joinB}</button></div></form>${note}<p class="note">${x.racePriv}</p>`;
+  const me = R.seats.find(s => s.me), door = me?.host && R.asking ? doorBox(x) : '', here = R.seats.filter(s => s.on).length, leave = `<button type="button" id="leave">${x.leave}</button>`, boss = R.seats.find(s => s.host), start = me?.host ? `<button type="button" class="main" id="go" ${here < 2 ? 'disabled' : ''}>${R.phase === 'over' ? x.rematch : x.startB}</button>` : '';
   const wait = me?.host ? (here < 2 ? x.alone : '') : x.waitHost(esc(boss?.name ?? ''));
-  if (R.phase === 'lobby') return `<h2>${x.lobbyH}</h2><p>${esc(R.set)} · ${x.qN(R.count)}</p><div class="code" aria-label="${x.codeL}: ${mine.code.split('').join(' ')}">${mine.code}</div><div class="row"><button type="button" id="invite">${S.copied ? x.copied : x.copyL}</button></div>${S.link ? `<input type="text" id="linkBox" readonly value="${esc(invite())}" aria-label="${x.copyL}">` : ''}<p aria-live="polite"><b>${x.here(here)}</b> ${wait}</p>${me?.host ? tick(R.open) : R.open ? `<p class="note">${x.pubOn}</p>` : ''}<div class="row">${start}${leave}</div>${note}`;
+  if (R.phase === 'lobby') return `<h2>${x.lobbyH}</h2><p>${esc(R.set)} · ${x.qN(R.count)}</p>${me?.host ? `<p><b>${x.codeOne}</b></p>` : ''}<div class="code" aria-label="${x.codeL}: ${mine.code.split('').join(' ')}">${grouped(mine.code)}</div><div class="row"><button type="button" id="copyCode">${S.copied === 'code' ? x.copied : x.copyCode}</button><button type="button" id="invite">${S.copied === 'link' ? x.copied : x.copyL}</button></div>${R.pin ? `<p style="margin-top:20px"><b>${x.pinL}</b><br><span class="note">${x.pinN}</span></p><div class="code" id="pinShown">${grouped(R.pin)}</div><div class="row"><button type="button" id="copyPin">${S.copied === 'pin' ? x.copied : x.copyPin}</button></div>` : ''}${S.link ? `<input type="text" id="linkBox" readonly value="${esc(invite())}" aria-label="${x.copyL}">` : ''}<p aria-live="polite"><b>${x.here(here)}</b> ${wait}</p>${door}${me?.host ? tick(R.open) : R.open ? `<p class="note">${x.pubOn}</p>` : ''}<div class="row">${start}${leave}</div>${note}`;
   if (R.phase === 'count') return `<h2>${x.ready}</h2><p>${x.rules}</p>${note}`;
   if (R.phase === 'over') {
     const rank = [...R.seats].sort((a, b) => a.place - b.place), top = rank.filter(s => s.place === 1), missed = R.review.filter((_, i) => !me?.hits[i]);
-    return `<h2 aria-live="polite">${top.length > 1 || !lit(top[0]) ? x.draw : top[0].me ? x.youWin : x.wins(esc(top[0].name))}</h2><ol>${rank.map(s => `<li><b>${s.place}.</b><span>${s.me ? `<b>${esc(s.name)}</b>` : esc(s.name)}</span><span>${x.lampsN(lit(s))}</span><small>${(s.ms / 1000).toFixed(1)} s</small></li>`).join('')}</ol><p class="note">${x.tie}</p><p>${wait}</p><div class="row">${start}${leave}</div>${note}${missed.length ? `<h3 style="margin-top:22px">${x.learnH}</h3><ol>${missed.map(c => `<li><span></span><span>${esc(c.q)}<br><b class="ok">${esc(c.a)}</b></span></li>`).join('')}</ol>` : ''}`;
+    return `<h2 aria-live="polite">${top.length > 1 || !lit(top[0]) ? x.draw : top[0].me ? x.youWin : x.wins(esc(top[0].name))}</h2><ol>${rank.map(s => `<li><b>${s.place}.</b><span>${s.me ? `<b>${esc(s.name)}</b>` : esc(s.name)}</span><span>${x.lampsN(lit(s))}</span><small>${(s.ms / 1000).toFixed(1)} s</small></li>`).join('')}</ol><p class="note">${x.tie}</p><p>${wait}</p>${door}<div class="row">${start}${leave}</div>${note}${missed.length ? `<h3 style="margin-top:22px">${x.learnH}</h3><ol>${missed.map(c => `<li><span></span><span>${esc(c.q)}<br><b class="ok">${esc(c.a)}</b></span></li>`).join('')}</ol>` : ''}`;
   }
   const show = R.phase === 'show', full = 20, gone = full - (R.until - performance.now()) / 1000, done = R.seats.filter(s => s.on && s.done).length;
   return `<p class="note" style="margin-top:0">${x.qOf(R.pos + 1, R.count)}${show ? '' : ` · <b id="secs">${secs()}</b> s`}</p>${show ? '<div class="time"></div>' : `<div class="time"><i style="animation-duration:${full}s;animation-delay:-${Math.max(0, gone).toFixed(2)}s"></i></div>`}
@@ -1126,9 +1144,12 @@ document.addEventListener('click', e => {
   if (d.go) go(d.go);
   else if (d.opt) pickOption(+d.opt);
   else if (d.room) enter(d.room);
+  else if (d.let || d.refuse) say({t:'let', id:d.let || d.refuse, ok:!!d.let});
+  else if (d.kick) { if (S.kick === +d.kick) { S.kick = -1; say({t:'kick', look:+d.kick}); } else { S.kick = +d.kick; render(); } }
   else if (b.id === 'open') openRoom();
   else if (b.id === 'go') say({t:'start'});
   else if (b.id === 'leave') quit();
+  else if (b.id === 'copyCode' || b.id === 'copyPin') { const one = b.id === 'copyCode'; copy(grouped(one ? mine.code : R.pin)).then(ok => { if (!ok) return getSelection().selectAllChildren(one ? document.querySelector('.code') : $('pinShown')); S.copied = one ? 'code' : 'pin'; drawRace(); setTimeout(() => { S.copied = ''; drawRace(); }, 2500); }); }
   else if (b.id === 'invite') copy(invite()).then(ok => { S.copied = ok ? 'link' : ''; S.link = !ok; drawRace(); if (S.link && $('linkBox')) $('linkBox').select(); else setTimeout(() => { S.copied = ''; drawRace(); }, 2500); });
   else if (b.id === 'take') takePart();
   else if (b.id === 'shut') { if (job) job.stop = true; book = null; render(); }
@@ -1177,6 +1198,7 @@ document.addEventListener('input', e => {
   else if (i.id === 'count') S.count = +i.value;
   else if (i.id === 'me') { S.me = i.value; save(); }
   else if (i.id === 'code') S.code = i.value;
+  else if (i.id === 'pin') S.pin = i.value;
   else if (i.id === 'pub') { if (R) say({t:'open', on:i.checked}); else S.pub = i.checked; }
   else if (i.id === 'pickSet') S.pickSet = i.value;
   else if (i.id === 'mine') S.own.typed = i.value;
@@ -1190,7 +1212,8 @@ const dropping = e => S.step === 'own' && !S.own && !ctl && e.dataTransfer?.type
 document.addEventListener('dragover', e => { if (dropping(e)) { e.preventDefault(); $('panel').classList.add('drop'); } });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('panel').classList.remove('drop'); });
 document.addEventListener('drop', e => { $('panel').classList.remove('drop'); if (dropping(e)) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
-addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'own'; if (h !== S.step && STEPS.includes(h) && (h !== 'race' || online)) go(h); });
+const invited = () => { const code = location.hash.match(/^#join=([\d ]+)/)?.[1] || new URLSearchParams(location.search).get('join'); if (!code) return false; S.code = grouped(plain(code).slice(0, 32)); history.replaceState(null, '', location.pathname + '#race'); return true; }; // takes the code out of the address at once
+addEventListener('hashchange', () => { if (online && !mine && invited()) return go('race'); const h = location.hash.slice(1) || 'own'; if (h !== S.step && STEPS.includes(h) && (h !== 'race' || online)) go(h); });
 
 const boot = d => {
   try { const m = JSON.parse(localStorage.getItem(KEY)); if (m) { if (T[m.lang]) S.lang = m.lang; if (m.deck?.at) S.deck = m.deck; if (typeof m.me === 'string') S.me = m.me; if (T.en.langs[m.ocr]) S.ocr = m.ocr; if (Array.isArray(m.sets)) S.sets = m.sets.filter(o => o?.list?.length); else if (m.own?.list?.length) S.sets = [{id:'first', name:t().matL, list:m.own.list, last:null}]; } } catch {}
@@ -1202,9 +1225,8 @@ const boot = d => {
   render(); reveal();
   if (!window.claude && location.protocol.startsWith('http')) fetch('/api/rooms').then(r => r.json()).then(r => {
     if (r.rooms !== true) return; online = true;
-    const join = new URLSearchParams(location.search).get('join'), kept = seat.get();
-    if (join) { S.code = join.slice(0, 4).toUpperCase(); history.replaceState(null, '', location.pathname + '#race'); }
-    if (join || location.hash === '#race') { go('race'); if (kept?.code && (!join || kept.code === S.code)) { mine = kept; enter(kept.code); } } else render();
+    const kept = seat.get(), join = invited();
+    if (join || location.hash === '#race') { go('race'); if (kept?.code && (!join || kept.code === plain(S.code))) { mine = kept; enter(kept.code); } } else render();
   }).catch(() => {});
   if (window.claude?.use) asking = Promise.race([window.claude.use('sample').then(f => { ask = f; }).catch(() => {}), new Promise(ok => setTimeout(ok, 15000))]);
 };

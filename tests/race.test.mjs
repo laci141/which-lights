@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanName, cleanSet, deal, notice, places, wrongs } from '../worker/race.js';
+import { attempt, cleanName, cleanSet, deal, notice, places, tooMany, wrongs } from '../worker/race.js';
 
 const bones = [['How many bones?', '206'], ['Longest bone?', 'Femur'], ['Smallest bone?', 'Stapes'], ['Forearm?', 'Ulna and radius'], ['Knee?', 'Patella'], ['Ribs?', '12']].map(([q, a]) => ({ q, a, w: [] }));
 
@@ -48,4 +48,13 @@ test('only a public room with somebody in it is listed, without its answers', ()
   assert.equal(notice(room, []), null);
   assert.equal(notice({ ...room, phase: 'ask' }, two).state, 'playing');
   assert.equal(notice(room, Array(8).fill(two[0])).state, 'full');
+});
+
+test('three wrong codes close the door for four hours, counted from the first', () => {
+  const four = 4 * 3600_000;
+  let log;
+  for (let i = 0; i < 3; i++) { assert.equal(tooMany(log, four, 3, 1000 + i), false); log = attempt(log, four, 1000 + i); }
+  assert.equal(tooMany(log, four, 3, 1000 + four - 1), true);
+  assert.equal(tooMany(log, four, 3, 1000 + four), false);
+  assert.deepEqual(attempt(log, four, 1000 + four), { n: 1, since: 1000 + four });
 });

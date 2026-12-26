@@ -2,15 +2,32 @@
 // send which option was picked. The right option leaves the server when a question is over, not before.
 
 import { DurableObject } from 'cloudflare:workers';
-import { PLACES, TIMES, cleanName, cleanSet, deal, notice, places } from './race.js';
+import { PLACES, TIMES, attempt, cleanName, cleanSet, deal, notice, places, tooMany } from './race.js';
 
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so no words
-const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/;
+const CODE = /^\d{32}$/;
 const KEY = /^[\w-]{16,64}$/;
 const BODY = 60_000;
 const IDLE = 10 * 60_000;
 const STALE = 25 * 60_000; // an open room tells the list about itself at least every ten minutes
 const LISTED = 30;
+const HOUR = 60 * 60_000;
+// What one internet connection may do before it has to wait
+const LIMITS = { wrong: { most: 3, span: 4 * HOUR }, refused: { most: 5, span: HOUR }, open: { most: 30, span: HOUR } };
+const ASKING = 12; // people waiting at one door
+
+/** 32 random digits, about 106 bits. A room has two: one is in the link, the other is sent separately, so a link in wrong hands is not enough. */
+const newCode = () => {
+  let code = '';
+  while (code.length < 32) for (const n of crypto.getRandomValues(new Uint8Array(32))) if (n < 250 && code.length < 32) code += n % 10; // 250: every digit equally likely
+  return code;
+};
+
+/** A name for one internet connection that does not show its address. An IPv6 connection owns the whole first half. */
+const sender = async (request) => {
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'local', part = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`which-lights ${part}`));
+  return Array.from(new Uint8Array(hash).slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+};
 
 export default {
   async fetch(request, env) {
@@ -18,27 +35,52 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     // Only pages from this address may use the rooms.
     const origin = request.headers.get('Origin');
-    if (origin && (!URL.canParse(origin) || new URL(origin).host !== url.host)) return new Response('Forbidden', { status: 403 });
+    const reading = request.method === 'GET' && !request.headers.has('Upgrade');
+    if (origin ? !URL.canParse(origin) || new URL(origin).host !== url.host : !reading) return new Response('Forbidden', { status: 403 });
     if (url.pathname === '/api/rooms' && request.method === 'GET') return Response.json({ rooms: true });
     if (url.pathname === '/api/rooms/open' && request.method === 'GET') return Response.json({ rooms: await env.LOBBY.getByName('all').rooms() }, { headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
       const body = await request.text();
       if (body.length > BODY) return new Response('Too long', { status: 413 });
-      let set = null, open = false;
-      try { const sent = JSON.parse(body); set = cleanSet(sent); open = sent.open === true; } catch { /* answered below */ }
+      let set = null, open = false, owner = '';
+      try { const sent = JSON.parse(body); set = cleanSet(sent); open = sent.open === true; owner = String(sent.key); } catch { /* answered below */ }
       if (!set) return new Response('Not enough questions', { status: 400 });
+      if (!KEY.test(owner)) return new Response('No key', { status: 400 });
+      const guard = env.GUARD.getByName(await sender(request));
+      if (await guard.over('open')) return new Response('Too many rooms', { status: 429 });
+      await guard.note('open');
       for (let i = 0; i < 6; i++) {
-        const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => LETTERS[n % LETTERS.length]).join('');
-        if (await env.ROOMS.getByName(code).claim(code, set, open)) return Response.json({ code });
+        const code = newCode();
+        if (await env.ROOMS.getByName(code).claim(code, set, open, owner)) return Response.json({ code });
       }
       return new Response('No free room', { status: 503 });
     }
-    const code = url.pathname.match(/^\/api\/rooms\/([A-Z]{4})$/)?.[1];
+    const code = url.pathname.match(/^\/api\/rooms\/(\d+)$/)?.[1];
     if (!code || !CODE.test(code)) return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
-    return env.ROOMS.getByName(code).fetch(request);
+    const from = await sender(request), inner = new Request(request);
+    inner.headers.set('X-From', from);
+    inner.headers.set('X-Shut', await env.GUARD.getByName(from).shut() ? '1' : '0');
+    return env.ROOMS.getByName(code).fetch(inner);
   },
 };
+
+/** Remembers for a while what went wrong from one connection: wrong codes, refused requests, opened rooms. */
+export class Guard extends DurableObject {
+  /** Notes one more and returns how many are left. */
+  async note(kind) {
+    const { most, span } = LIMITS[kind], log = attempt(await this.ctx.storage.get(kind), span);
+    await this.ctx.storage.put(kind, log);
+    await this.ctx.storage.setAlarm(Date.now() + LIMITS.wrong.span); // then everything is forgotten
+    return Math.max(0, most - log.n);
+  }
+
+  async over(kind) { return tooMany(await this.ctx.storage.get(kind), LIMITS[kind].span, LIMITS[kind].most); }
+
+  async shut() { return await this.over('wrong') || await this.over('refused'); }
+
+  async alarm() { await this.ctx.storage.deleteAll(); }
+}
 
 /** The list of public rooms. Rooms write themselves in and out; private rooms never get here. */
 export class Lobby extends DurableObject {
@@ -58,16 +100,16 @@ export class Lobby extends DurableObject {
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    ctx.blockConcurrencyWhile(async () => { this.room = (await ctx.storage.get('room')) ?? null; });
+    ctx.blockConcurrencyWhile(async () => { this.room = (await ctx.storage.get('room')) ?? null; this.ended = !this.room && !!(await ctx.storage.get('ended')); });
     this.pace = new Map();
     this.told = undefined; // what the list last heard
     this.telling = Promise.resolve();
   }
 
   /** Opens the room under this code, unless somebody already uses it. */
-  async claim(code, set, open) {
-    if (this.room) return false;
-    this.room = { code, open, phase: 'lobby', set, round: [], pos: 0, began: 0, ends: 0, seats: [] };
+  async claim(code, set, open, owner) {
+    if (this.room || this.ended) return false;
+    this.room = { code, open, owner, pin: newCode(), asking: [], out: [], phase: 'lobby', set, round: [], pos: 0, began: 0, ends: 0, seats: [] };
     await this.#keep(IDLE);
     return true;
   }
@@ -89,36 +131,77 @@ export class Room extends DurableObject {
     this.ctx.waitUntil(this.telling);
   }
 
-  #sockets() { return this.ctx.getWebSockets().filter((ws) => ws.readyState === 1 && ws.deserializeAttachment()); }
+  #sockets() { return this.ctx.getWebSockets().filter((ws) => ws.readyState === 1 && typeof ws.deserializeAttachment() === 'string'); }
 
   #online() { const keys = new Set(this.#sockets().map((ws) => ws.deserializeAttachment())); return this.room.seats.filter((s) => keys.has(s.key)); }
 
+  /** Opens the line. Who it is and the second code follow in the first message, so that they are in no address and in no log. */
   async fetch(request) {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
-    const answer = () => new Response(null, { status: 101, webSocket: client });
-    const refuse = (why) => { server.send(JSON.stringify({ t: 'refused', why })); server.close(4000, why); return answer(); };
-    const query = new URL(request.url).searchParams, key = query.get('key') ?? '';
-    if (!this.room) return refuse('missing');
-    if (!KEY.test(key)) return refuse('missing');
-    const seats = this.room.seats, playing = !['lobby', 'over'].includes(this.room.phase);
-    let seat = seats.find((s) => s.key === key);
+    const silent = this.ctx.getWebSockets().filter((ws) => ws.deserializeAttachment()?.since);
+    for (const ws of silent) if (Date.now() - ws.deserializeAttachment().since > 10_000) this.#refuse(ws, 'missing');
+    const from = request.headers.get('X-From'), shut = request.headers.get('X-Shut') === '1';
+    if (!this.room && shut) this.#refuse(server, 'slow');
+    else if (this.ended || silent.length > 20) this.#refuse(server, 'missing'); // an old invitation is not a wrong try
+    else if (!this.room) await this.#wrong(server, from, 'wrong');
+    else server.serializeAttachment({ since: Date.now(), from, shut });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** A wrong code: counted, and the player hears how many tries are left. */
+  async #wrong(ws, from, why) {
+    const left = await this.env.GUARD.getByName(from).note('wrong');
+    this.#refuse(ws, left ? why : 'slow', left);
+  }
+
+  #refuse(ws, why, left) {
+    ws.serializeAttachment(null);
+    try { ws.send(JSON.stringify({ t: 'refused', why, left })); } catch { /* it is leaving */ }
+    ws.close(4000, why);
+  }
+
+  /** The first message of a connection: {key, name, pin}. */
+  async #admit(server, { from, shut }, m) {
+    const key = typeof m?.key === 'string' ? m.key : '', refuse = (why) => this.#refuse(server, why);
+    if (m?.t !== 'hello' || !this.room || !KEY.test(key)) return refuse('missing');
+    const { room } = this, online = this.#online(), known = key === room.owner || room.seats.some((s) => s.key === key) || room.asking.some((a) => a.key === key);
+    if (!known && shut) return refuse('slow'); // players who are already in may come back
+    if (!known && !online.length) return refuse('missing'); // nobody is there who could open the door
+    if (!known && !room.open && m.pin !== room.pin) return void await this.#wrong(server, from, 'pin');
+    if (room.out.includes(key)) return refuse('out');
+    const playing = !['lobby', 'over'].includes(room.phase);
+    let seat = room.seats.find((s) => s.key === key);
     if (!seat) {
       if (playing) return refuse('running');
-      const online = this.#online();
-      if (seats.length >= PLACES) this.room.seats = online; // gives away the places of those who left
-      if (this.room.seats.length >= PLACES) return refuse('full');
-      const look = [...Array(PLACES).keys()].find((n) => !this.room.seats.some((s) => s.look === n));
-      seat = { key, look, hits: [], ms: 0, pick: null, took: 0 };
-      this.room.seats.push(seat);
+      if (room.seats.length >= PLACES) room.seats = online; // gives away the places of those who left
+      if (room.seats.length >= PLACES) return refuse('full');
+      if (key === room.owner) seat = this.#sit(key);
+      else {
+        // Everybody else asks first; the host lets them in
+        seat = room.asking.find((a) => a.key === key);
+        if (!seat && room.asking.length >= ASKING) return refuse('full');
+        if (!seat) room.asking.push(seat = { key, id: crypto.randomUUID().slice(0, 8), from });
+      }
     }
-    seat.name = cleanName(query.get('name')) || seat.name || `Player ${seat.look + 1}`;
+    seat.name = cleanName(m.name) || seat.name || (seat.id ? 'Player' : `Player ${seat.look + 1}`);
     // The same browser coming back: its old connection ends here
     for (const ws of this.#sockets()) if (ws.deserializeAttachment() === key) { ws.serializeAttachment(null); ws.close(4001, 'replaced'); }
     server.serializeAttachment(key);
     this.#tell();
     await this.#keep(playing ? 0 : IDLE);
-    return answer();
+  }
+
+  #sit(key, name) {
+    const look = [...Array(PLACES).keys()].find((n) => !this.room.seats.some((s) => s.look === n)), seat = { key, name, look, hits: [], ms: 0, pick: null, took: 0 };
+    this.room.seats.push(seat);
+    return seat;
+  }
+
+  /** Ends the connection of one player or of somebody at the door. */
+  #dismiss(key, why) {
+    for (const ws of this.#sockets()) if (ws.deserializeAttachment() === key) this.#refuse(ws, why);
+    this.pace.delete(key);
   }
 
   /** Everybody gets the whole state each time, so a lost message or connection leaves nothing behind. */
@@ -128,8 +211,10 @@ export class Room extends DurableObject {
     const card = round[pos], order = phase === 'over' ? places(seats) : [];
     for (const ws of this.#sockets()) {
       const key = ws.deserializeAttachment();
+      if (!seats.some((s) => s.key === key)) { try { ws.send('{"t":"wait"}'); } catch { /* it is leaving */ } continue; } // the door shows nothing of the room
       const message = {
-        t: 'state', phase, open: !!this.room.open, set: set.name, count: set.list.length, pos, left: Math.max(0, ends - Date.now()),
+        t: 'state', phase, open: !!this.room.open, set: set.name, count: set.list.length, pos,
+        ...(host?.key === key ? { pin: this.room.pin, asking: this.room.asking.map(({ id, name }) => ({ id, name })) } : {}), left: Math.max(0, ends - Date.now()),
         seats: seats.map((s, i) => ({ look: s.look, name: s.name, me: s.key === key, host: s === host, on: online.includes(s), hits: s.hits, ms: s.ms, done: s.pick !== null, ...(phase === 'show' ? { pick: s.pick } : {}), ...(phase === 'over' ? { place: order[i] } : {}) })),
         ...(phase === 'ask' || phase === 'show' ? { q: card.q, options: card.options, pick: seats.find((s) => s.key === key)?.pick ?? null } : {}),
         ...(phase === 'show' ? { right: card.right } : {}),
@@ -156,26 +241,31 @@ export class Room extends DurableObject {
   }
 
   async alarm() {
-    if (!this.room) return;
+    if (!this.room) { this.ended = false; return void await this.ctx.storage.deleteAll(); }
     const { phase, ends, pos, round } = this.room;
     if (phase in TIMES && Date.now() < ends - 20) return void await this.ctx.storage.setAlarm(ends);
     if (phase === 'count') await this.#ask();
     else if (phase === 'ask') await this.#show();
-    else if (phase === 'show' && this.#sockets().length && pos + 1 < round.length) { this.room.pos++; await this.#ask(); }
+    else if (phase === 'show' && this.#online().length && pos + 1 < round.length) { this.room.pos++; await this.#ask(); }
     else if (phase === 'show') { this.room.seats.forEach((s) => { s.pick = null; }); await this.#phase('over'); }
-    else if (this.#sockets().length) { this.#list(true); await this.ctx.storage.setAlarm(Date.now() + IDLE); }
-    else { this.room = null; await this.ctx.storage.deleteAll(); }
+    else if (this.#online().length) { this.#list(true); await this.ctx.storage.setAlarm(Date.now() + IDLE); }
+    else { for (const a of this.room.asking) this.#dismiss(a.key, 'missing'); this.room = null; this.ended = true; await this.ctx.storage.deleteAll(); await this.ctx.storage.put('ended', true); await this.ctx.storage.setAlarm(Date.now() + 24 * HOUR); }
   }
 
   async webSocketMessage(ws, data) {
     const key = ws.deserializeAttachment();
-    if (!key || !this.room || typeof data !== 'string' || data.length > 200) return;
+    if (!key || !this.room || typeof data !== 'string' || data.length > 300) return;
+    if (key.since) {
+      let hello = null;
+      try { hello = JSON.parse(data); } catch { /* refused below */ }
+      return void await this.#admit(ws, key, hello);
+    }
     const second = Math.floor(Date.now() / 1000), pace = this.pace.get(key);
     if (pace?.second === second) { if (++pace.n > 10) return; } else this.pace.set(key, { second, n: 1 });
     let m;
     try { m = JSON.parse(data); } catch { return; }
     const room = this.room, seat = room.seats.find((s) => s.key === key), online = this.#online();
-    if (!seat) return;
+    if (!seat) { if (m?.t === 'leave') { ws.serializeAttachment(null); ws.close(4002, 'left'); await this.#gone(key); } return; }
     if (m?.t === 'start' && seat === online[0] && online.length > 1 && ['lobby', 'over'].includes(room.phase)) {
       room.seats = online;
       for (const s of room.seats) { s.hits = []; s.ms = 0; s.pick = null; }
@@ -187,6 +277,30 @@ export class Room extends DurableObject {
       seat.took = Date.now() - room.began;
       if (online.every((s) => s.pick !== null)) await this.#show();
       else { this.#tell(); await this.#keep(); }
+    } else if (m?.t === 'let' && seat === online[0]) {
+      const guest = room.asking.find((a) => a.id === m.id);
+      if (!guest || m.ok && !['lobby', 'over'].includes(room.phase)) return;
+      if (m.ok === true) {
+        if (room.seats.length >= PLACES) room.seats = online;
+        if (room.seats.length >= PLACES) return;
+        room.asking = room.asking.filter((a) => a !== guest);
+        this.#sit(guest.key, guest.name);
+      } else {
+        room.asking = room.asking.filter((a) => a !== guest);
+        this.#dismiss(guest.key, 'declined');
+        this.ctx.waitUntil(this.env.GUARD.getByName(guest.from).note('refused').catch(() => {})); // asking again and again ends too
+      }
+      this.#tell();
+      await this.#keep();
+    } else if (m?.t === 'kick' && seat === online[0] && ['lobby', 'over'].includes(room.phase)) {
+      const guest = room.seats.find((s) => s.look === m.look && s !== seat);
+      if (!guest) return;
+      room.seats = room.seats.filter((s) => s !== guest);
+      room.out = [...room.out, guest.key].slice(-50);
+      room.pin = newCode(); // the old one is known to somebody who should not come back
+      this.#dismiss(guest.key, 'out');
+      this.#tell();
+      await this.#keep();
     } else if (m?.t === 'open' && seat === online[0] && typeof m.on === 'boolean') {
       room.open = m.on;
       this.#tell();
@@ -203,12 +317,13 @@ export class Room extends DurableObject {
   async #gone(key) {
     if (!this.room) return;
     this.pace.delete(key);
+    this.room.asking = this.room.asking.filter((a) => a.key !== key);
     const online = this.#online();
     if (this.room.phase === 'ask' && online.length && online.every((s) => s.pick !== null)) await this.#show();
     else { this.#tell(); await this.#keep(); }
   }
 
-  async webSocketClose(ws) { const key = ws.deserializeAttachment(); ws.serializeAttachment(null); if (key) await this.#gone(key); }
+  async webSocketClose(ws) { const key = ws.deserializeAttachment(); ws.serializeAttachment(null); if (typeof key === 'string') await this.#gone(key); }
 
   async webSocketError(ws) { await this.webSocketClose(ws); }
 }

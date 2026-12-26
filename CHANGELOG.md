@@ -16,8 +16,11 @@
 - EPUB books without copy protection.
 - Scanned PDFs and photos of printed pages are read on the reader's own device, in four languages. `tools/check-files.cjs` checks long and scanned files.
 - Simple fill-in questions made on the page itself, without Claude. They skip words that the sentence repeats and single digits.
+- Waiting room: the host lets every player in or not, and can remove players.
+- Content security policy, and fingerprints (sha384) for the libraries that the page loads.
 
 ### Changed
+- A room has two codes of 32 random digits instead of one of four letters; the second is not in the link. After three wrong codes an internet connection waits four hours. Codes no longer reach the logs.
 - "Make my questions" on the site no longer ends in an error for ordinary text: it offers Claude (copy the request, open Claude, paste the reply, the quiz starts) or simple questions at once.
 - Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.
 
