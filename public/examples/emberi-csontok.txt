@@ -1,0 +1,8 @@
+Általában hány csontja van egy felnőttnek? = 206 | 186 | 196 | 216
+Melyik a test leghosszabb csontja? = A combcsont | A sípcsont | A felkarcsont | A szárkapocscsont
+Melyik a legkisebb csont, és hol van? = A kengyel, a középfülben | Az üllő, a középfülben | Az orrcsont, az orrban | A térdkalács, a térdben
+Hány csigolya van a nyakban? = 7 | 5 | 6 | 8
+Hogy hívják az alkar két csontját? = Singcsont és orsócsont | Sípcsont és szárkapocscsont | Combcsont és térdkalács | Kulcscsont és lapocka
+Hány pár bordánk van? = 12 | 10 | 11 | 13
+Mi képződik a vörös csontvelőben? = Vérsejtek | Idegsejtek | Izomrostok | Emésztőnedv
+Melyik csont védi a térd elülső részét? = A térdkalács | A sarokcsont | A farokcsont | A kulcscsont

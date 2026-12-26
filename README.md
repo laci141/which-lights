@@ -15,6 +15,12 @@ A study page: it quizzes you from your own material, brings every question back 
 
 One line for each question: `question = answer`. For a race, wrong answers may follow: `question = answer | wrong | wrong | wrong`. Without them the page uses answers to the other questions, or nearby numbers. "Copy the request for Claude" makes a text that has Claude write such lines from your notes. On this site no AI runs and no key is needed.
 
+## What can be uploaded
+
+Works: Word `.docx`, PDF with selectable text, `.txt`, `.md`, `.csv`. Photos (`.jpg`, `.png`, `.webp`) are read only where the page runs inside Claude. Does not work: old `.doc`, scanned PDFs without text, PDFs with a password, PowerPoint, Excel, HEIC, sound and video.
+
+Files to try are in [`public/examples`](public/examples). The text, Word and PDF files were made for this project. `human-skeleton.jpg` is a copy of [Human skeleton front en.svg](https://commons.wikimedia.org/wiki/File:Human_skeleton_front_en.svg) by LadyofHats (Mariana Ruiz Villarreal), public domain.
+
 ## Race
 
 The room asks the questions, keeps the time (20 seconds each) and counts. The right option leaves the server only when the question is over. Most lamps win; with equal lamps the shorter answering time. A player who loses the connection comes back to the same place. Names and questions are deleted about ten minutes after everybody has left.

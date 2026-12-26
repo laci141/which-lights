@@ -10,6 +10,7 @@
 - MIT license.
 - Animation: time shown, seven chapters to jump to, speed, start over, a click on the picture and keys (Space, K, arrows, Home, End, F) to play, pause and jump. The last picture sums up the main numbers.
 - `tools/check-page.cjs` checks the page without a server in a real browser.
+- "What can I upload?" on the page, with free files to try: text, Word, PDF and a picture.
 
 ### Changed
 - Nothing starts by itself any more: the animation waits for a click, and the word pairs can be paused and turned back and forth.
