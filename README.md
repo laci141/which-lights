@@ -17,6 +17,8 @@ One line for each question: `question = answer`. For a race, wrong answers may f
 
 The site runs no AI and needs no key. For ordinary text it offers two ways: a finished request to copy into ChatGPT, Gemini, Claude or any other AI chat, whose reply starts the quiz when you paste it back, or simple fill-in questions made on the page.
 
+The questions are kept in the browser. "Save to a file" puts all sets with their progress into one `.json` file, and "Load a file" brings them back, also on another device. The page reminds you when the last file is ten days old and something has changed since.
+
 ## What can be uploaded
 
 Works: Word `.docx`, PDF, scanned PDF, EPUB, `.txt`, `.md`, `.csv`, and photos of printed pages (`.jpg`, `.png`, `.webp`). Does not work: old `.doc`, Kindle books, books with copy protection, PDFs with a password, handwriting, PowerPoint, Excel, HEIC, sound and video.

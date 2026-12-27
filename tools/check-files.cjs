@@ -40,7 +40,7 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
       ...(locked ? { 'META-INF/encryption.xml': '<encryption xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:CipherReference URI="OPS/text/ch%201.xhtml"/></encryption>' } : {}),
     });
     await add(p, 'book.epub', 'application/epub+zip', await zip(p, files(true)));
-    assert.match(await p.textContent('p.no'), /copy protection/);
+    assert.match(await p.textContent('#msg'), /copy protection/);
     await add(p, 'book.epub', 'application/epub+zip', await zip(p, files()));
     assert.deepEqual(await p.$$eval('#from option', (e) => e.map((o) => o.textContent)), ['1. Title 1', '2. Title 2', '3. Title 3']);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
@@ -106,7 +106,7 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
   // "Make my questions" always leads to questions, with any chat and without one
   const questions = async () => {
     const p = await open(), facts = 'The human heart beats about 70 times in one minute when a person is resting. Oxygen travels from the lungs to every tissue inside the red blood cells. The largest artery of the body is called the aorta by every anatomist. Capillaries are so narrow that blood cells pass through them one after another. ';
-    await p.click('#make'); assert.match(await p.textContent('p.no'), /Add some material/);
+    await p.click('#make'); assert.match(await p.textContent('#msg'), /Add some material/);
     await p.fill('#mat', facts + 'E = mc2 is only one formula. ' + facts);
     await p.click('#make'); await p.waitForSelector('#how');
     await shot(p, 'how-phone');
@@ -139,7 +139,7 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     assert.match(await p.inputValue('#byHand'), /red blood cells/); assert.equal(await p.evaluate(() => window.opened), null);
     await p.click('#n-own'); await p.fill('#mat', facts); await p.click('#make'); await p.click('#gaps');
     assert.match(await p.textContent('#panel h2'), /_____/);
-    await p.click('#n-own'); await p.fill('#mat', 'Too short'); await p.click('#make'); await p.click('#gaps'); assert.match(await p.textContent('p.no'), /too short/);
+    await p.click('#n-own'); await p.fill('#mat', 'Too short'); await p.click('#make'); await p.click('#gaps'); assert.match(await p.textContent('#msg'), /too short/);
   };
 
   // Up to 100 questions: from a chat in two answers, and from Claude in portions

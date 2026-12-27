@@ -40,6 +40,7 @@ const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result']
     await look('own');
     await p.fill('#mat', TITLE[lang]); await p.click('#make'); await p.click('#chat-other'); await p.waitForSelector('#reply'); await look('chats');
     await p.click('#sample'); await look('question'); // the bone quiz
+    await p.click('#other'); await p.waitForSelector('#bkSave'); await look('backup');
     for (const s of ['race', 'film', 'facts']) { await p.click(`#n-${s}`); if (s === 'race') await p.waitForSelector('#rooms .set'); await look(s); }
     await p.click('#n-film');
     for (let i = 0; i < 7; i++) { await p.click(`#ch${i}`); await look(`film-${i + 1}`); }
