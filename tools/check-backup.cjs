@@ -88,7 +88,16 @@ const file = path.resolve(__dirname, '../public/index.html'), url = 'http://page
       await p.waitForFunction(() => document.querySelector('#mat').value, null, { timeout: 5000 }); assert.equal(await p.inputValue('#mat'), 'My notes.');
     }
   };
-  await Promise.all([round(), merge(), bad(), remind(), full(), claude(), dialog()]);
+  // The answer of the server arrives while a button is held down: the click still counts, and the news is drawn afterwards
+  const press = async () => {
+    const p = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); p.on('pageerror', (e) => errors.push(e.message));
+    let answer; const gate = new Promise((ok) => { answer = ok; });
+    await p.route(url + '**', async (r) => { if (new URL(r.request().url()).pathname === '/') return r.fulfill({ path: file, contentType: 'text/html' }); await gate; await r.fulfill({ json: { rooms: true } }); });
+    await p.goto(url); const box = await p.locator('#away').boundingBox();
+    await p.mouse.move(box.x + 40, box.y + 40); await p.mouse.down(); const heard = p.waitForResponse('**/api/rooms'); answer(); await heard; await p.waitForTimeout(150); await p.mouse.up();
+    await p.waitForSelector('#pop[open]', { timeout: 3000 }); await p.waitForSelector('#n-race', { timeout: 3000 });
+  };
+  await Promise.all([press(), round(), merge(), bad(), remind(), full(), claude(), dialog()]);
   assert.deepEqual(errors, []);
   console.log('backup ok');
   await browser.close();

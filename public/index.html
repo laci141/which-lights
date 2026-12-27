@@ -524,6 +524,11 @@ de:{
 const S = {step:'own', lang:'en', phase:'idle', i:0, time:0, recall:0, mix:0, plan:[0,1,3,7], zip:0, shown:false, deck:null, typed:{}, score:null, mat:'', count:8, sets:[], own:null, sure:'', msg:'', fb:null, ft:0, speed:1, hold:calm, me:'', code:'', pickSet:'', note:'', how:false, sent:'', ai:'', part:0, away:false, only:'', wiz:1, reply:'', ocr:'', made:0, kept:0, fresh:0, full:false, bk:null, pub:false, rooms:null, kick:-1, pin:'', left:0, have:[0, 0]};
 const t = () => T[S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// News from the server may draw the page again. While a button is held down that waits, or the click would be lost with the old button.
+let pressed = false, waiting = [];
+const gently = draw => { if (pressed) waiting.push(draw); else draw(); };
+document.addEventListener('pointerdown', () => { pressed = true; }, true);
+for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, () => { pressed = false; setTimeout(() => { const all = waiting; waiting = []; all.forEach(draw => draw()); }, 60); }, true);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({lang:S.lang, deck:S.deck, sets:S.sets, me:S.me, ocr:S.ocr, count:S.count, kept:S.kept, fresh:S.fresh})); S.full = false; } catch { S.full = true; } return !S.full; };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let timer = 0;
@@ -1363,7 +1368,7 @@ const hear = (r, m, fresh) => {
   told[r.code] = Object.assign(m, {fresh:fresh === 'pick' && !!m.last, just:fresh === 'pick' || !fresh && !!told[r.code]?.just}); // just: the answer was given a moment ago
   if (!races.includes(r)) races.unshift(r);
   Object.assign(r, {set:m.set || r.set, host:!!m.host}); keepRaces();
-  if (!same || fresh) drawSlow(fresh);
+  if (fresh) drawSlow(fresh); else if (!same) gently(() => drawSlow());
 };
 const drawSlow = all => { if (S.step === 'race' && !R && (at || all)) return render(); const box = $('races'); if (box) box.innerHTML = raceRows(t()); drawDoor(); };
 const tell = async (code, m, fresh = true) => {
@@ -1642,12 +1647,12 @@ const boot = d => {
   // The language of the pictures starts as the language of the browser, since a Hungarian book can well be read on the English page
   S.ocr ||= {hu:'hun', ro:'ron', de:'deu'}[(navigator.language || '').slice(0, 2)] || {hu:'hun', ro:'ron', de:'deu'}[S.lang] || 'eng';
   if (!window.claude) keep = async (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-  else window.claude.use?.('downloads').then(f => { if (f) { keep = (filename, data) => f.save({filename, data}); drawOwn(); } }).catch(() => {});
+  else window.claude.use?.('downloads').then(f => { if (f) { keep = (filename, data) => f.save({filename, data}); gently(drawOwn); } }).catch(() => {});
   render(); reveal();
   if (!window.claude && location.protocol.startsWith('http')) fetch('/api/rooms').then(r => r.json()).then(r => {
     if (r.rooms !== true) return; online = true; loadRaces(); lookAll();
     const kept = seat.get(), join = invited();
-    if (join || location.hash === '#race') { go('race'); if (kept?.code && (!join || kept.code === plain(S.code))) { mine = kept; enter(kept.code); } } else render();
+    if (join || location.hash === '#race') { go('race'); if (kept?.code && (!join || kept.code === plain(S.code))) { mine = kept; enter(kept.code); } } else gently(render);
   }).catch(() => {});
   if (window.claude?.use) asking = Promise.race([window.claude.use('sample').then(f => { ask = f; }).catch(() => {}), new Promise(ok => setTimeout(ok, 15000))]);
 };

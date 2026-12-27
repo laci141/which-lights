@@ -17,6 +17,7 @@
 - A race has no clock any more: a question waits for its answer, only the lamps count, and equal lamps share a place. Before the start the page asks players to answer from memory.
 
 ### Fixed
+- A click is no longer lost when news from the server arrives while the button is held down.
 - A chosen file is no longer lost when the page is drawn again while the file dialog is open.
 
 ## 2026-12-26
