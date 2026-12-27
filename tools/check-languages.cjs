@@ -45,7 +45,7 @@ const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result']
     assert.equal(await p.locator('#langs [aria-pressed=true]').getAttribute('data-lang'), lang);
     await look('own');
     await p.fill('#mat', TITLE[lang]); await p.click('#make'); await p.click('#chat-other'); await p.waitForSelector('#reply'); await look('chats');
-    await p.click('#away'); await p.click('#chat-other'); await p.waitForSelector('#only'); await look('away'); await p.click('#away');
+    await p.click('#away'); for (const n of [1, 2, 3, 4]) { await p.click(`#wiz${n}`); await look('away-' + n); } await p.click('#popX');
     await p.click('#sample'); await look('question'); // the bone quiz
     await p.click('#other'); await p.waitForSelector('#bkSave'); await look('backup');
     for (const s of ['race', 'film', 'facts']) { await p.click(`#n-${s}`); if (s === 'race') await p.waitForSelector('#join'); await look(s); }

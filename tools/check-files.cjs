@@ -175,17 +175,23 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     const p = await open(claude ? () => { const f = () => {}; f.limits = async () => ({}); window.claude = { use: async (n) => (n === 'sample' ? f : null) }; } : undefined);
     const name = () => p.evaluate(() => JSON.parse(localStorage.getItem('lights-memory-v1')).sets[0]);
     await p.evaluate(() => { navigator.clipboard.writeText = async (x) => { window.copied = x; }; window.open = (u) => { window.opened = u; }; });
-    await p.selectOption('#count', '100'); await p.click('#away'); await p.fill('#only', 'pages 20 to "60"'); await p.click('#chat-Gemini'); await p.waitForSelector('#reply');
+    await p.click('#away'); await p.waitForSelector('#pop[open]'); assert.equal(await p.locator('#wiz1[aria-current]').count(), 1);
+    await p.selectOption('#count2', '100'); await p.fill('#only', 'pages 20 to "60"'); await p.click('#chat-Gemini'); await p.waitForSelector('#wiz2[aria-current]'); // on to "attach your document"
     const text = await p.evaluate(() => window.copied);
     assert.match(text, /^Write 100 short-answer questions from the document that I attach to this chat, only from this part of it: "pages 20 to \\"60\\""/); assert.match(text, /title: title of the document \| number of pages/); assert.doesNotMatch(text, /<material>/);
-    assert.equal(await p.evaluate(() => window.opened), 'https://gemini.google.com/app'); assert.match(await p.textContent('#how'), /add your document there/); assert.equal(await p.locator('#gaps').count(), 0);
-    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375); if (!claude) await shot(p, 'away');
+    assert.equal(await p.evaluate(() => window.opened), 'https://gemini.google.com/app'); assert.match(await p.textContent('#pop'), /Give your document to the AI/); assert.equal(await p.getAttribute('#pop a.pick', 'href'), 'https://gemini.google.com/app');
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375); await p.click('#wizNext'); await p.click('#wizNext'); await p.waitForSelector('#reply'); await p.fill('#reply', 'Sorry.'); await p.click('#useReply'); assert.match(await p.textContent('#pop .no'), /whole reply/);
     for (const [head, want] of [['title: Human bones | 120', 'Human bones · 120 pages'], ['**Cím:** <b>Csontok</b> \\| 1 oldal', '<b>Csontok</b> · 1 page'], ['Title: Bones | unknown', 'Bones'], ['title: Bones', 'Bones'], ['Here you are:', null]]) {
-      if (!await p.locator('#reply').count()) { await p.click('#n-own'); await p.click('#away'); await p.click('#chat-other'); await p.waitForSelector('#reply'); }
+      if (!await p.locator('#reply').count()) { await p.click('#n-own'); await p.click('#away'); await p.click('#chat-other'); await p.click('#wiz4'); await p.waitForSelector('#reply'); }
       await p.fill('#reply', `\`\`\`\n${head}\nOne? = 1 | 2 | 3 | 4\nTwo? = 2 | 3 | 4 | 5\n\`\`\``); await p.click('#useReply'); await p.waitForSelector('#mine');
       const o = await name(); if (want) assert.equal(o.name, want); else assert.doesNotMatch(o.name, /Here/); assert.equal(o.list.length, 2);
     }
-    await p.click('#n-own'); await p.click('#away'); assert.equal(await p.inputValue('#only'), ''); await p.click('#away'); assert.equal(await p.locator('#how').count(), 0, 'the button closes it again');
+    assert.equal(await p.locator('#pop[open]').count(), 0, 'the quiz closes the window');
+    await p.click('#n-own'); await p.click('#away'); assert.equal(await p.inputValue('#only'), ''); await p.keyboard.press('Escape'); await p.waitForSelector('#pop', { state: 'hidden' }); assert.equal(await p.evaluate(() => document.activeElement.id), 'away');
+    // All four pictures one after the other, only after a click, and any other click stops it
+    await p.click('#away'); await p.waitForTimeout(4600); assert.equal(await p.locator('#wiz1[aria-current]').count(), 1, 'nothing starts by itself');
+    await p.setViewportSize({ width: 375, height: 560 }); await p.click('#tourB'); assert.equal(await p.evaluate(() => document.querySelector('#pop').scrollTop), 0, 'the picture is on the screen'); await p.waitForSelector('#wiz2[aria-current]', { timeout: 6000 }); await p.waitForSelector('#wiz3[aria-current]', { timeout: 6000 }); await p.click('#wiz2'); await p.waitForTimeout(4600); assert.equal(await p.locator('#wiz2[aria-current]').count(), 1);
+    await p.click('#popX'); await p.click('#wayA'); assert.equal(await p.evaluate(() => document.activeElement.id), 'mat');
   };
 
   await Promise.all([epub(), word(), pdf(), pictures(), questions(), many(), away(false), away(true)]);
