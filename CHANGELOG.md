@@ -17,6 +17,9 @@
 - A race has no clock any more: a question waits for its answer, only the lamps count, and equal lamps share a place. Before the start the page asks players to answer from memory.
 
 ### Fixed
+- Animation: dragging over the picture winds the film instead of starting it, scenes without a number show a small name plate instead of an empty box, and the whole text can be opened.
+- The name of the picture for screen readers matches the numbers on the screen, and hidden numbers of other scenes are gone.
+- The word pairs keep their place when somebody leaves them in the middle.
 - A click is no longer lost when news from the server arrives while the button is held down.
 - A chosen file is no longer lost when the page is drawn again while the file dialog is open.
 

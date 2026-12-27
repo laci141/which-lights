@@ -71,7 +71,7 @@ body.big header>:not(#full){display:none}body.big header{position:fixed;right:16
 #knock{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));width:min(760px,calc(100vw - 16px));max-height:50vh;overflow-y:auto;padding:4px 14px;background:rgba(66,34,20,.95);border:2px solid var(--lit);box-shadow:0 10px 50px rgba(0,0,0,.75)}#knock .set{padding:8px 0}#knock .set:first-child{border-top:0}#knock .set b{font-size:18px}html{scroll-padding-top:var(--knock,0px)}body{padding-top:var(--knock,0px)}body.big header{top:var(--knock,0px)}@media(max-width:560px){#knock .ask div{flex-basis:100%}#knock .ask button{flex:1}#knock .now{flex-wrap:nowrap}#knock .now div{flex:1 1 0;min-width:0;max-height:3em;overflow:hidden}#knock .now button{flex:none;padding-inline:12px}#gate{font-size:17px}#gate::before{margin-right:7px}}
 [hidden]{display:none!important}
 #lang{flex:none}
-#stage{-webkit-user-select:none;user-select:none;display:block;width:100%;aspect-ratio:1}
+main.film #stage{touch-action:pan-y;cursor:pointer}#stage{-webkit-user-select:none;user-select:none;display:block;width:100%;aspect-ratio:1}
 .glass-panel{background:linear-gradient(160deg,rgba(255,222,170,.13),rgba(255,206,150,.06));border:1px solid rgba(255,222,170,.18);border-radius:20px;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:0 18px 50px -18px rgba(0,0,0,.75);padding:24px 22px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
 .foot{justify-content:space-between;border-top:1px solid rgba(255,226,180,.18);padding-top:16px;margin-bottom:0}
@@ -226,7 +226,7 @@ en:{
   exA:'The slider is a Y-shaped channel. Going up, its walls press the two rows together at an angle, so each tooth drops into the gap opposite. Once they are in line, neighbouring teeth lock each other in place. Going down, the wedge inside pushes them apart.',
   exN:`People feel they understand everyday devices far better than they do, and explaining exposes the gap. ${link('depth','Rozenblit and Keil, 2002')} Preparing to teach also helped recall in one small study. ${link('teach','Nestojko and others, 2014')}`,
   wedge:'Wedge', teeth:'Locked teeth',
-  resH:'Now your own lights', resP:'Write the partner of each word. A blank counts as forgotten.', none:'You have not learned the word pairs yet, so there is nothing to test.',
+  resH:'Now your own lights', resP:'Write the partner of each word. A blank counts as forgotten.', half:'You have not finished the word pairs yet. Your place is kept.', script:'The whole text', none:'You have not learned the word pairs yet, so there is nothing to test.',
   submit:'Check my memory', resB:(a,b)=>a===b?'Both methods tied for you this time.':a>b?'Rereading was ahead for you this time.':'Recall was ahead for you this time.',
   resN:'Eight words and one person cannot prove anything. In the study rereading was also ahead at first, so the real test is tomorrow. This browser keeps your words: come back and test again.',
   retry:'Test me again', fresh:'Learn from the start', mineA:'You reread', mineB:'You recalled', ago:h=>h<1?'You learned these less than an hour ago.':h<48?`You learned these about ${h} h ago.`:`You learned these ${Math.floor(h/24)} days ago.`,
@@ -307,7 +307,7 @@ hu:{
   exA:'A kocsi belül Y alakú csatorna. Felfelé húzva a falai ferdén összenyomják a két fogsort, így minden fog a szemközti résbe csúszik. Ha már egy vonalban vannak, a szomszédos fogak megtartják egymást. Lefelé húzva a belső ék szétnyomja őket.',
   exN:`Azt hisszük, hogy sokkal jobban értjük a hétköznapi tárgyakat, mint valójában, és a magyarázat megmutatja a hiányt. ${link('depth','Rozenblit és Keil, 2002')} Egy kis kísérletben az is segítette a felidézést, ha valaki tanításra készült. ${link('teach','Nestojko és társai, 2014')}`,
   wedge:'Ék', teeth:'Összezárt fogak',
-  resH:'Most a te fényeid jönnek', resP:'Írd be minden szó párját. Az üres mező elfelejtettnek számít.', none:'Még nem tanultad meg a szópárokat, ezért nincs mit kikérdezni.',
+  resH:'Most a te fényeid jönnek', resP:'Írd be minden szó párját. Az üres mező elfelejtettnek számít.', half:'Még nem végeztél a szópárokkal. A helyed megmaradt.', script:'A teljes szöveg', none:'Még nem tanultad meg a szópárokat, ezért nincs mit kikérdezni.',
   submit:'Ellenőrzöm a memóriámat', resB:(a,b)=>a===b?'Nálad most döntetlen lett.':a>b?'Nálad most az újraolvasás vezet.':'Nálad most a felidézés vezet.',
   resN:'Nyolc szó és egy ember semmit sem bizonyít. A kísérletben is az újraolvasás vezetett az elején, ezért az igazi próba holnap lesz. A böngésződ megőrzi a szavakat: gyere vissza, és teszteld magad újra.',
   retry:'Kérdezz ki újra', fresh:'Kezdem elölről', mineA:'Újraolvastad', mineB:'Felidézted', ago:h=>h<1?'Kevesebb mint egy órája tanultad ezeket.':h<48?`Nagyjából ${h} órája tanultad ezeket.`:`${Math.floor(h/24)} napja tanultad ezeket.`,
@@ -388,7 +388,7 @@ ro:{
   exA:'Cursorul este un canal în formă de Y. Când urcă, pereții lui apasă cele două rânduri unul spre celălalt, în unghi, astfel încât fiecare dinte intră în golul din față. Odată aliniați, dinții vecini se blochează între ei. Când coboară, pana din interior îi desparte.',
   exN:`Oamenii cred că înțeleg obiectele de zi cu zi mult mai bine decât le înțeleg de fapt, iar explicația scoate la iveală golurile. ${link('depth','Rozenblit și Keil, 2002')} Într-un studiu mic, și pregătirea pentru a preda a ajutat reamintirea. ${link('teach','Nestojko și colab., 2014')}`,
   wedge:'Pană', teeth:'Dinți blocați',
-  resH:'Acum, propriile tale lumini', resP:'Scrie perechea fiecărui cuvânt. Un câmp gol se consideră uitat.', none:'Nu ai învățat încă perechile de cuvinte, deci nu este nimic de testat.',
+  resH:'Acum, propriile tale lumini', resP:'Scrie perechea fiecărui cuvânt. Un câmp gol se consideră uitat.', half:'Nu ai terminat încă perechile de cuvinte. Locul tău s-a păstrat.', script:'Tot textul', none:'Nu ai învățat încă perechile de cuvinte, deci nu este nimic de testat.',
   submit:'Îmi verific memoria', resB:(a,b)=>a===b?'De data aceasta, cele două metode au ieșit la egalitate.':a>b?'De data aceasta, recitirea a fost în față.':'De data aceasta, reamintirea a fost în față.',
   resN:'Opt cuvinte și o singură persoană nu dovedesc nimic. Și în studiu recitirea a fost la început în față, așa că testul adevărat este mâine. Acest browser păstrează cuvintele: revino și testează-te din nou.',
   retry:'Testează-mă din nou', fresh:'Învăț de la început', mineA:'Ai recitit', mineB:'Ți-ai amintit', ago:h=>h<1?'Le-ai învățat acum mai puțin de o oră.':h<48?`Le-ai învățat acum aproximativ ${h===1?'o oră':h+nde(h)+' ore'}.`:`Le-ai învățat acum ${Math.floor(h/24)}${nde(Math.floor(h/24))} zile.`,
@@ -469,7 +469,7 @@ de:{
   exA:'Der Schieber ist innen ein Y-förmiger Kanal. Beim Hochziehen drücken seine Wände die beiden Reihen schräg zusammen, sodass jeder Zahn in die Lücke gegenüber gleitet. Sobald sie in einer Linie liegen, halten sich benachbarte Zähne gegenseitig fest. Beim Herunterziehen drückt der Keil im Inneren sie auseinander.',
   exN:`Menschen glauben, Alltagsgegenstände viel besser zu verstehen, als sie es tun, und beim Erklären wird die Lücke sichtbar. ${link('depth','Rozenblit und Keil, 2002')} In einer kleinen Studie half es dem Abrufen auch, sich auf das Unterrichten vorzubereiten. ${link('teach','Nestojko und andere, 2014')}`,
   wedge:'Keil', teeth:'Verhakte Zähne',
-  resH:'Jetzt deine eigenen Lichter', resP:'Schreib zu jedem Wort das passende. Ein leeres Feld zählt als vergessen.', none:'Du hast die Wortpaare noch nicht gelernt, also gibt es nichts abzufragen.',
+  resH:'Jetzt deine eigenen Lichter', resP:'Schreib zu jedem Wort das passende. Ein leeres Feld zählt als vergessen.', half:'Du bist mit den Wortpaaren noch nicht fertig. Dein Platz ist gemerkt.', script:'Der ganze Text', none:'Du hast die Wortpaare noch nicht gelernt, also gibt es nichts abzufragen.',
   submit:'Mein Gedächtnis prüfen', resB:(a,b)=>a===b?'Diesmal liegen beide Methoden bei dir gleichauf.':a>b?'Diesmal liegt bei dir das erneute Lesen vorn.':'Diesmal liegt bei dir das Abrufen vorn.',
   resN:'Acht Wörter und eine Person beweisen nichts. Auch in der Studie lag das erneute Lesen am Anfang vorn, der eigentliche Test ist also morgen. Dieser Browser merkt sich die Wörter: Komm wieder und teste dich noch einmal.',
   retry:'Noch einmal testen', fresh:'Von vorn lernen', mineA:'Erneut gelesen', mineB:'Abgerufen', ago:h=>h<1?'Du hast sie vor weniger als einer Stunde gelernt.':h<48?`Du hast sie vor etwa ${h===1?'einer Stunde':h+' Stunden'} gelernt.`:`Du hast sie vor ${Math.floor(h/24)} Tagen gelernt.`,
@@ -601,7 +601,10 @@ const DAYS = '<rect x="300" y="268" width="40" height="230" rx="12" fill="#2c140
 const showDays = on => { if (on !== ($('days').innerHTML !== '')) $('days').innerHTML = on ? DAYS : ''; };
 
 const MOON = (x, y) => `<path transform="translate(${x} ${y})" d="M8 -29 A30 30 0 1 0 29 12 A25 25 0 0 1 8 -29Z" fill="#ffeec4"/><circle cx="${x}" cy="${y}" r="74" fill="url(#glow)" opacity=".35"/>`;
-const sign = (id, part, big, name) => { $(id + 'g').style.opacity = part; $(id + 's').style.display = big || name ? '' : 'none'; $(id + 'n').textContent = big; $(id + 't').textContent = name; $(id + 't').setAttribute('y', big ? 600 : 571); };
+const sign = (id, part, big, name) => {
+  $(id + 'g').style.opacity = part; $(id + 's').style.display = big || name ? '' : 'none'; $(id + 'n').textContent = big; $(id + 't').textContent = name;
+  [...$(id + 's').children].forEach((e, i) => { e.setAttribute('y', (big ? 506 : 566) + i * 4); e.setAttribute('height', (big ? 112 : 52) - i * 8); }); // without a number only a name plate, no empty box
+};
 // Quiz view: one large window with its own lamp for every question
 const BIG = {L:24, R:346};
 const spot = (id, n, i) => { const cols = n <= 1 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : n <= 20 ? 4 : Math.ceil(Math.sqrt(n * .9)), rows = Math.ceil(n / cols), w = 244 / cols, h = Math.min(120, 284 / rows); return {x:BIG[id] + 5 + (i % cols) * w, y:214 + (284 - rows * h) / 2 + Math.floor(i / cols) * h, w, h}; };
@@ -633,9 +636,10 @@ const lights = (id, isOn, big, name) => {
 };
 const pct = (id, p, name) => { shown[id] = p; lights(id, n => RANK[id][n] < p, p + '%', name); };
 // In the experiments number and windows run together from the old value to the new one
-const shown = {}, runs = {};
+const shown = {}, runs = {}, goal = {};
 const still = () => { for (const id of ['L', 'R']) cancelAnimationFrame(runs[id]); };
 const glide = (id, to, name) => {
+  goal[id] = to + '%';
   const from = shown[id]; cancelAnimationFrame(runs[id]);
   if (calm || from === undefined || from === to || !S.moved) return pct(id, to, name);
   const t0 = performance.now(), step = ms => { const p = Math.min(1, Math.max(0, (ms - t0) / 700)); pct(id, Math.round(from + (to - from) * p * (2 - p)), name); if (p < 1) runs[id] = requestAnimationFrame(step); };
@@ -799,9 +803,10 @@ const frame = now => {
   }
   $('sky').innerHTML = sky; $('noonSky').setAttribute('opacity', bright * .85); $('stars').setAttribute('opacity', 1 - bright); $('fx').innerHTML = fx; showDays(part === 3);
   $('bigPlay').style.display = now === 0 && !playing() ? '' : 'none';
+  { const name = [x.top[1], x.film[part][0], picture()].join('. '); if ($('stageText').textContent !== name) $('stageText').textContent = name; }
   if (!$('ft')) return;
   const sec = Math.round(now * 10) / 10, told = now >= SPLIT[part], key = S.lang + part + told;
-  $('ft').value = sec; $('ft').setAttribute('aria-valuetext', x.timeOf(sec)); $('clock').textContent = clock(now) + ' / ' + clock(END);
+  $('ft').value = sec; $('ft').setAttribute('aria-valuetext', `${x.timeOf(sec)}, ${x.film[part][0]}`); $('clock').textContent = clock(now) + ' / ' + clock(END);
   if ($('filmH').dataset.p !== key) {
     const [h, d, k] = x.film[part]; $('filmH').dataset.p = key; $('filmH').textContent = h;
     $('filmP').innerHTML = (Array.isArray(d) ? told ? d.join(' ') : d[0] : d) + (k ? ' ' + link(k, x.source) : '');
@@ -809,6 +814,16 @@ const frame = now => {
   }
 };
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+// Dragging over the picture winds the film, the whole width is a minute; only a click without moving plays or pauses
+let drag = null, dragged = false;
+$('stage').addEventListener('pointerdown', e => { dragged = false; if (S.step === 'film' && e.isPrimary && !e.button) drag = {x:e.clientX, at:S.ft}; });
+document.addEventListener('pointermove', e => {
+  if (!drag || !e.isPrimary) return; const dx = e.clientX - drag.x; if (!dragged && Math.abs(dx) < 8) return;
+  if (!dragged) { dragged = true; drag.play = playing(); stopFilm(); }
+  seek(drag.at + dx / $('stage').getBoundingClientRect().width * END);
+});
+const drop = () => { if (!drag) return; const {play} = drag; drag = null; if (dragged) { if (play && S.step === 'film' && S.ft < END) playFilm(); setTimeout(() => { dragged = false; }); } };
+for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, drop);
 let raf = 0, last = 0;
 const playing = () => raf !== 0;
 const stopFilm = () => { cancelAnimationFrame(raf); raf = 0; if ($('play')) $('play').textContent = S.ft >= END ? t().again2 : t().play; };
@@ -822,7 +837,7 @@ const words = i => WORDS[S.deck.lang][i];
 const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // Accepts one typing slip
 const same = (a, b) => { a = norm(a); b = norm(b); if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; };
-const learn = () => { const ids = shuffle([...Array(8).keys()]); S.deck = {lang:S.lang, a:ids.slice(0, 4), b:ids.slice(4), at:0, ask:shuffle(ids)}; S.typed = {}; S.score = null; S.phase = 'a1'; S.i = 0; render(); };
+const learn = () => { const ids = shuffle([...Array(8).keys()]); S.deck = {lang:S.lang, a:ids.slice(0, 4), b:ids.slice(4), at:0, ask:shuffle(ids)}; S.typed = {}; S.score = null; S.phase = 'a1'; S.i = 0; S.hold = calm; render(); };
 const NEXT = {a1:'a2', a2:'b1', b1:'quiz'};
 const tick = () => { if (S.i < 3) S.i++; else { S.phase = NEXT[S.phase]; S.i = 0; } S.said = null; render(); };
 const answer = v => { if (S.said) return; S.said = {ok:same(v, words(S.deck.b[S.i])[1])}; render(); later(() => { S.said = null; if (S.i < 3) S.i++; else { S.phase = 'done'; S.i = 0; S.deck.at = Date.now(); save(); } render(); }, 1900); };
@@ -1246,7 +1261,7 @@ const PANEL = {
   race: x => racePanel(x),
   film: x => `<h2 id="filmH"></h2><p id="filmP" style="min-height:6em" aria-live="polite"></p><div class="row" style="justify-content:space-between;margin-bottom:0"><label for="ft" class="note">${x.filmT}</label><b id="clock"></b></div><input type="range" id="ft" min="0" max="${END}" step=".1" value="${S.ft}">
     <div class="cuts" role="group" aria-label="${x.cuts}">${CUTS.map((c, i) => `<button type="button" id="ch${i}" data-cut="${i}" style="flex-grow:${(CUTS[i + 1] ?? END) - c}" title="${x.film[i][0]}" aria-label="${i + 1}. ${x.film[i][0]}">${i + 1}</button>`).join('')}</div>
-    <div class="row" style="align-items:center"><button type="button" class="main" id="play">${playing() ? x.pause : S.ft >= END ? x.again2 : x.play}</button><button type="button" id="restart">${x.restart}</button><label for="speed">${x.speed} <select id="speed">${[.5, 1, 1.5, 2].map(v => `<option value="${v}" ${v === S.speed ? 'selected' : ''}>${v}×</option>`).join('')}</select></label></div><div class="row"><button type="button" id="toQuiz" data-go="own">${x.toQuiz}</button></div><p class="note">${x.keys} ${x.filmN}</p>`,
+    <div class="row" style="align-items:center"><button type="button" class="main" id="play">${playing() ? x.pause : S.ft >= END ? x.again2 : x.play}</button><button type="button" id="restart">${x.restart}</button><label for="speed">${x.speed} <select id="speed">${[.5, 1, 1.5, 2].map(v => `<option value="${v}" ${v === S.speed ? 'selected' : ''}>${v}×</option>`).join('')}</select></label></div><div class="row"><button type="button" id="toQuiz" data-go="own">${x.toQuiz}</button></div><details id="script" ${S.script ? 'open' : ''}><summary>${x.script}</summary><ol>${x.film.map(([h, d]) => `<li><span></span><span><b>${h}</b><br>${[].concat(d).join(' ')}</span></li>`).join('')}</ol></details><p class="note">${x.keys} ${x.filmN}</p>`,
   facts: () => '',
   forget: x => `<h2>${x.forgetH}</h2><p>${x.forgetP}</p><label for="time">${x.tl}: <b id="timeName">${x.times[S.time]}</b></label><input type="range" id="time" min="0" max="6" value="${S.time}" aria-valuetext="${x.times[S.time]}"><p class="note">${x.forgetN}</p>`,
   recall: x => `<h2>${x.recallH}</h2><p>${x.recallP}</p>${two('recall', x.m5, x.w1)}<p class="note">${x.recallN}</p>`,
@@ -1254,6 +1269,7 @@ const PANEL = {
   mix: x => `<h2>${x.mixH}</h2><p>${x.mixP}</p>${two('mix', x.prac, x.test1)}<p class="note">${x.mixN}</p>`,
   explain: x => `<h2>${x.exH}</h2><p>${x.exP}</p><label for="zipper">${x.zl}</label><input type="range" id="zipper" min="0" max="100" value="${S.zip}"><div class="row"><button type="button" id="reveal" aria-expanded="${S.shown}">${S.shown ? x.hide : x.show}</button></div>${S.shown ? `<p>${x.exA}</p>` : ''}<p class="note">${x.exN}</p>`,
   result(x) {
+    if (S.deck && !S.deck.at) return `<h2>${x.resH}</h2><p>${x.half}</p><div class="row"><button type="button" class="main" id="goOn" data-go="start">${x.goOn}</button></div>`;
     if (!S.deck?.at) return `<h2>${x.resH}</h2><p>${x.none}</p><div class="row"><button type="button" class="main" id="learn">${x.go}</button></div>`;
     const ago = x.ago(Math.floor((Date.now() - S.deck.at) / 36e5));
     if (S.score) return `<h2>${x.resB(S.score.a, S.score.b)}</h2><div class="qs">${S.deck.ask.map(i => { const w = words(i), ok = same(S.typed[i] || '', w[1]); return `<div><b>${w[0]} + ${w[1]}</b><br><span class="${ok ? 'ok' : 'no'}">${ok ? x.right : esc(S.typed[i] || '…')}</span></div>`; }).join('')}</div><p>${x.resN}</p><div class="row"><button type="button" class="main" id="retry">${x.retry}</button><button type="button" id="learn">${x.fresh}</button></div>`;
@@ -1474,31 +1490,33 @@ document.addEventListener('keydown', e => { if ((S.step === 'race' && R?.phase =
 const pickOption = i => { if (!R) return pickSlow(i); R.pick = i; const me = R.seats.find(s => s.me); if (me) me.done = true; say({t:'pick', pos:R.pos, i}); render(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mine && !ws) { tries = 0; enter(mine.code); } });
 
+const picture = () => ['L', 'R'].map(k => [$(k + 't').textContent, goal[k] ?? $(k + 'n').textContent].filter(Boolean).join(' ')).filter(Boolean).join(', ');
 const scene = () => {
   const x = t(), s = S.step, zip = s === 'explain'; still(); S.moved = S.drawn === s; S.drawn = s;
   $('sky').innerHTML = MOON(318, 70); $('fx').innerHTML = ''; $('noonSky').setAttribute('opacity', 0); $('stars').setAttribute('opacity', 1);
   const race = s === 'race';
   $('back').style.display = zip ? 'none' : ''; $('city').style.display = zip || race ? 'none' : ''; $('street').style.display = race ? '' : 'none'; $('zip').style.display = zip ? '' : 'none';
   $('people').style.display = s === 'forget' ? 'none' : ''; showDays(s === 'space'); if (!zip) $('zip').innerHTML = ''; if (!race) { $('street').innerHTML = ''; $('street').dataset.key = ''; } $('bigPlay').style.display = 'none';
+  delete goal.L; delete goal.R; if (race || zip) for (const k of ['Ln', 'Lt', 'Rn', 'Rt']) $(k).textContent = ''; // nothing hidden is left to be read out
   if (race) { $('stageText').textContent = raceScene(); return; }
   if (zip) drawZip();
   else if (s === 'forget') { glide('L', CURVE.a[S.time], x.ea); glide('R', CURVE.b[S.time], x.eb); }
   else if (s === 'recall') { glide('L', [83, 40][S.recall], x.reader); glide('R', [71, 61][S.recall], x.recaller); }
   else if (s === 'space') { plan('L', [0, 0, 0, 0], x.cram); plan('R', S.plan, x.yours); }
   else if (s === 'mix') { glide('L', [89, 20][S.mix], x.block); glide('R', [60, 63][S.mix], x.mixed); }
-  else if (s === 'film') { frame(S.ft); $('stageText').textContent = x.top[1]; return; }
+  else if (s === 'film') return frame(S.ft);
   else if (s === 'own') {
     const o = S.own;
     if (!o) { lights('L', n => RANK.L[n] < 44, '', ''); lights('R', n => RANK.R[n] < 72, '', ''); }
     else {
       const ids = o.ids || o.queue, was = typeof o.last === 'number' ? {k:Math.round(o.last / 100 * o.list.length), n:o.list.length} : o.last;
-      lamps('L', was ? [...Array(was.n)].map((_, i) => i < was.k) : ids.map(() => false), was ? x.lastT : x.firstT); if (!was) $('Ln').textContent = '';
+      lamps('L', was ? [...Array(was.n)].map((_, i) => i < was.k) : ids.map(() => false), was ? x.lastT : x.firstT); if (!was) sign('L', 0, '', x.firstT);
       lamps('R', ids.map(i => o.known[i]), x.nowT, ids.indexOf(o.queue[o.pos]));
     }
   }
   else if (s === 'result') { const hit = ids => ids.map(i => !!S.score && same(S.typed[i] || '', words(i)[1])), none = [0, 0, 0, 0]; lamps('L', S.deck?.at ? hit(S.deck.a) : none, x.mineA); lamps('R', S.deck?.at ? hit(S.deck.b) : none, x.mineB); }
   else { pct('L', 40, x.reader); pct('R', 61, x.recaller); }
-  $('stageText').textContent = zip ? x.exH : ['L', 'R'].map(k => $(k + 't').textContent + ' ' + $(k + 'n').textContent).join(', ');
+  $('stageText').textContent = zip ? x.exH : s === 'space' ? x.spaceFb(S.plan.length, new Set(S.plan).size) : picture() || x.title;
 };
 const render = () => {
   document.body.classList.toggle('live', S.step === 'race' && (['count', 'ask', 'show'].includes(R?.phase) || !!asked()));
@@ -1521,7 +1539,7 @@ const render = () => {
 const go = step => {
   clearTimeout(timer); stopFilm(); S.said = null; if (step === 'try') step = 'start';
   if (step === 'own' && S.step === 'own' && !ctl) S.own = null;
-  if (S.step === 'start' && !['idle', 'done'].includes(S.phase)) { S.phase = 'idle'; S.deck = null; }
+  if (S.step === 'start' && !['idle', 'done'].includes(S.phase)) S.hold = true; // the word pairs wait where they are
   S.step = STEPS.includes(step) && (step !== 'race' || online) ? step : 'own';
   if (S.step === 'race') setTimeout(askRooms);
   // Scenes with a before and after play themselves once on entry
@@ -1541,7 +1559,7 @@ const setBig = on => {
 };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && S.big) { S.big = false; render(); } });
 document.addEventListener('click', e => {
-  if (S.step === 'film' && e.target.closest('#stage')) return toggleFilm();
+  if (S.step === 'film' && e.target.closest('#stage')) { if (dragged) dragged = false; else toggleFilm(); return; }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) go(d.go);
   else if (d.opt) pickOption(+d.opt);
@@ -1625,7 +1643,7 @@ document.addEventListener('paste', e => { if (e.target.id === 'reply') setTimeou
   // A chat often stops before the end of a long list: wait for the rest
   S.part = n; S.msg = ''; S.reply = S.reply.trimEnd() + '\n'; render(); const box = $('reply'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); box.scrollTop = box.scrollHeight;
 }); }); // the answer of the chat starts the quiz by itself
-document.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') S.help = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'script') S.script = e.target.open; else if (e.target.tagName === 'DETAILS') S.help = e.target.open; }, true);
 document.addEventListener('submit', e => { e.preventDefault(); const id = e.target.id; if (id === 'quiz') answer($('guess').value); else if (id === 'join') joinRoom(); else if (id === 'ownForm') { S.own.show = true; render(); } else grade(); });
 const picked = i => { if (!i.files?.length) return; if (i.id === 'file') addFiles([...i.files]); else if (i.id === 'bkFile') restore(i.files[0]); };
 document.addEventListener('change', e => picked(e.target));
