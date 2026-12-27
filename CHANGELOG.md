@@ -4,6 +4,7 @@
 
 ### Added
 - Questions from any AI chat: buttons for ChatGPT, Gemini and Claude copy the finished request and open the chat, a fourth one only copies it. The reply, pasted back, starts the quiz.
+- Sets of 35, 50, 75 and 100 questions. A chat may send them in several answers, and Claude writes them in portions. The chosen number is remembered.
 
 ### Changed
 - The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.

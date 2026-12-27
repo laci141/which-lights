@@ -142,7 +142,35 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     await p.click('#n-own'); await p.fill('#mat', 'Too short'); await p.click('#make'); await p.click('#gaps'); assert.match(await p.textContent('p.no'), /too short/);
   };
 
-  await Promise.all([epub(), word(), pdf(), pictures(), questions()]);
+  // Up to 100 questions: from a chat in two answers, and from Claude in portions
+  const many = async () => {
+    const row = (n) => `What is fact number ${n}? = Answer ${n} | x${n} | y${n} | z${n}`, rows = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => row(from + i)).join('\n');
+    const size = (p) => p.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).sets[0].list.length);
+    const chat = async () => {
+      const p = await open();
+      assert.deepEqual(await p.locator('#count option').allTextContents(), ['5', '8', '12', '20', '35', '50', '75', '100']);
+      await p.selectOption('#count', '100'); await p.reload(); await p.waitForSelector('#mat'); assert.equal(await p.inputValue('#count'), '100', 'the number is kept');
+      await p.evaluate(() => { navigator.clipboard.writeText = async (x) => { window.copied = x; }; window.open = () => {}; });
+      await p.fill('#mat', words.repeat(5)); await p.click('#make'); await p.click('#chat-ChatGPT'); await p.waitForSelector('#reply');
+      assert.match(await p.evaluate(() => window.copied), /^Write 100 short[^]*all 100 lines/);
+      const paste = (text) => p.evaluate((x) => { const box = document.querySelector('#reply'); box.focus(); box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true })); document.execCommand('insertText', false, x); }, text);
+      await paste(rows(1, 60)); assert.match(await p.textContent('#part'), /^60 of 100/); await shot(p, 'part');
+      await paste(rows(55, 100)); await p.waitForSelector('#mine'); assert.equal(await size(p), 100);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375); // Windows, not stripes: each about as high as wide, and none on another
+      const shape = await p.evaluate(() => [0, 1, 10].map((i) => { const b = document.querySelector(`#Rb${i} rect`).getBBox(); return [b.x, b.y, b.width, b.height]; }));
+      assert.ok(shape[0][3] > shape[0][2] * .6 && shape[1][0] > shape[0][0] + shape[0][2] && shape[2][1] > shape[0][1] + shape[0][3], JSON.stringify(shape));
+      await shot(p, 'hundred');
+      await p.click('#n-own'); await p.fill('#mat', rows(1, 50)); await p.click('#make'); await p.waitForSelector('#mine'); assert.equal(await size(p), 50);
+    };
+    const claude = async (stop, want, calls) => {
+      const p = await open((`(${(at) => { let n = 0; window.calls = []; const f = () => {}; f.limits = async () => ({}); f.json = async (text) => { const want = +text.match(/^Write (\d+)/)[1]; window.calls.push([want, /exist already/.test(text)]); if (n >= at) throw { code: 'rate_limited' }; return Array.from({ length: want }, () => ({ q: `Q${++n}?`, a: 'A' + n, w: ['x', 'y', 'z'] })); }; window.claude = { use: async () => f }; }})(${stop})`));
+      await p.selectOption('#count', '75'); await p.fill('#mat', words); await p.click('#make'); await p.waitForSelector('#mine');
+      assert.equal(await size(p), want); assert.deepEqual(await p.evaluate(() => window.calls), calls);
+    };
+    await Promise.all([chat(), claude(999, 75, [[25, false], [25, true], [25, true]]), claude(50, 50, [[25, false], [25, true], [25, true]])]); // what was ready before the limit is kept
+  };
+
+  await Promise.all([epub(), word(), pdf(), pictures(), questions(), many()]);
   assert.deepEqual(errors, []);
   console.log('files ok');
   await browser.close();

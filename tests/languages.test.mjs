@@ -12,7 +12,7 @@ const SAY = {
   spaceFb: [[2, 1], [4, 1], [4, 3], [4, 4]], resB: [[1, 1], [2, 1], [1, 2]], bookP: [[1, true], [25, true], [1, false], [125, false]],
   took: [[3, 3, true], [3, 9, true], [2, 2, false], [2, 4, false]], jobN: [[3, 25]], qOf: [[2, 8]], sumH: [[1, 8], [5, 25]], waitN: [[2, 5]],
   roomsN: [[1, 1], [5, 2], [25, 21]], roomSays: [[3, 'waiting'], [8, 'full'], [4, 'playing']], upYes: [[true], [false]], timeOf: [[3.4]],
-  wins: [['Ada']], waitHost: [['Ada']], ago: [[.5], [1], [3], [25], [72], [600]], scanC: [[1], [20]], step2: [['ChatGPT']],
+  wins: [['Ada']], waitHost: [['Ada']], ago: [[.5], [1], [3], [25], [72], [600]], scanC: [[1], [20]], step2: [['ChatGPT']], gotN: [[23, 100]],
   wrong: [[{ left: 2 }]], pin: [[{ left: 1 }]], short: [[{ have: [31, 4] }]],
 };
 const flat = (value, path = '', out = {}) => {
