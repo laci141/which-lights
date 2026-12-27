@@ -10,6 +10,7 @@
 
 ### Changed
 - The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.
+- Who is at the door shows in a bar at the bottom of the screen, on every tab and in full screen, not only at the top of the panel.
 
 ### Fixed
 - A chosen file is no longer lost when the page is drawn again while the file dialog is open.

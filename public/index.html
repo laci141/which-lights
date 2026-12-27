@@ -59,6 +59,7 @@ main.sub{--h:calc(100vh - 160px)}
 .facts{max-width:1240px;margin:auto}
 @media(max-width:1639px){main{--h:calc(100vh - 150px)}main.sub{--h:calc(100vh - 210px)}}
 body.big header>:not(#full){display:none}body.big header{position:fixed;right:16px;top:0;z-index:2}body.big #sub{display:none}body.big main{--h:calc(100vh - 24px);padding-block:12px}body.big #panel{margin-top:60px}
+#knock{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(720px,calc(100vw - 24px));max-height:45vh;overflow-y:auto;padding:6px 18px;background:rgba(66,34,20,.94);border:2px solid var(--lit);box-shadow:0 10px 60px rgba(0,0,0,.8)}#knock .set:first-child{border-top:0}#knock b{font-size:20px}@media(max-width:560px){#knock .set div{flex-basis:100%}#knock .set button{flex:1}}body{padding-bottom:var(--knock,0)}
 [hidden]{display:none!important}
 #lang{flex:none}
 #stage{-webkit-user-select:none;user-select:none;display:block;width:100%;aspect-ratio:1}
@@ -146,6 +147,7 @@ body.live header{display:none}body.live main{padding-top:12px}body.live main.rac
 </main>
 <section class="facts" id="truth"></section>
 </div>
+<section class="glass-panel" id="knock" role="alert" hidden></section>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1199,7 +1201,7 @@ const seat = { get() { try { return JSON.parse(sessionStorage.getItem('race')); 
 let atDoor = false; // the host has not let us in yet
 let mine = null; // {code, key} of our place in a room
 const say = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
-const drawRace = () => { if (S.step === 'race') render(); };
+const drawRace = () => { if (S.step === 'race') render(); else drawDoor(); };
 const quit = why => { const old = ws; ws = null; if (old) { try { old.send('{"t":"leave"}'); } catch {} old.close(); } mine = null; R = null; atDoor = false; seat.set(null); S.note = why || ''; drawRace(); askRooms(); };
 const enter = (code, pin = '') => {
   if (mine?.code !== code) mine = {code, key:crypto.randomUUID(), pin};
@@ -1271,11 +1273,16 @@ const raceScene = () => {
   R.fresh = false;
   return R.seats.map(s => `${s.name} ${lit(s)}`).join(', ');
 };
-// Only the host sees who is at the door and may ask somebody to leave
-const doorBox = x => {
-  const rows = R.asking.map(a => `<div class="set"><div><b>${esc(a.name)}</b> ${x.wantsIn}</div><button type="button" class="main" id="ok-${esc(a.id)}" data-let="${esc(a.id)}" aria-label="${x.letIn}: ${esc(a.name)}">${x.letIn}</button><button type="button" id="no-${esc(a.id)}" data-refuse="${esc(a.id)}" aria-label="${x.refuse}: ${esc(a.name)}">${x.refuse}</button></div>`).join('');
+// Only the host sees who is at the door. The bar lies over the page, on every tab and in full screen, so that nobody has to look for it.
+const drawDoor = () => {
+  const x = t(), box = $('knock'), asking = R?.seats.find(s => s.me)?.host && ['lobby', 'over'].includes(R.phase) && R.asking || [], had = document.activeElement?.id;
+  const rows = asking.map(a => `<div class="set"><div><b>${esc(a.name)}</b> ${x.wantsIn}</div><button type="button" class="main" id="ok-${esc(a.id)}" data-let="${esc(a.id)}" aria-label="${x.letIn}: ${esc(a.name)}">${x.letIn}</button><button type="button" id="no-${esc(a.id)}" data-refuse="${esc(a.id)}" aria-label="${x.refuse}: ${esc(a.name)}">${x.refuse}</button></div>`).join('');
+  if (box.dataset.rows !== rows) { box.dataset.rows = rows; box.innerHTML = rows; box.hidden = !rows; if (had && !document.activeElement?.id) $(had)?.focus({preventScroll:true}); }
+  document.body.style.setProperty('--knock', rows ? box.offsetHeight + 28 + 'px' : '0px'); // the last buttons of the page stay reachable
+};
+const guestBox = x => {
   const here = R.seats.filter(s => !s.me).map(s => `<div class="set"><div>${esc(s.name)}</div><button type="button" id="kick-${s.look}" data-kick="${s.look}" aria-label="${S.kick === s.look ? x.sure : x.kick}: ${esc(s.name)}">${S.kick === s.look ? x.sure : x.kick}</button></div>`).join('');
-  return [`<div role="status">${rows}</div>`, `${here ? `<h3 style="margin-top:20px">${x.playersH}</h3>${here}` : ''}`];
+  return here ? `<h3 style="margin-top:20px">${x.playersH}</h3>${here}` : '';
 };
 const racePanel = x => {
   const note = `<p class="${['joining', 'again', ''].includes(S.note || '') ? 'note' : 'no'}" role="status">${S.note ? [].concat(x.raceNote[S.note]).map(o => typeof o === 'function' ? o(S) : o).join('') : ''}</p>`;
@@ -1285,13 +1292,13 @@ const racePanel = x => {
     <h3 style="margin-top:26px">${x.newRace}</h3><div class="row" style="align-items:center"><label for="pickSet">${x.setL}</label><select id="pickSet" style="max-width:100%"><option value="">${BONES[S.lang][0]}</option>${S.sets.map(s => `<option value="${esc(s.id)}" ${s.id === S.pickSet ? 'selected' : ''}>${esc(s.name)} (${s.list.length})</option>`).join('')}</select><button type="button" class="main" id="open">${x.openB}</button></div>${S.sets.some(s => s.list.length > 20) ? `<p class="note">${x.raceMax}</p>` : ''}${tick(S.pub)}
     <h3 style="margin-top:26px">${x.roomsH}</h3><div id="rooms" aria-live="polite">${roomList(x)}</div>
     <h3 style="margin-top:26px">${x.joinH}</h3><form id="join"><label for="code"><b>${x.codeOne}</b></label><input type="text" id="code" inputmode="numeric" maxlength="200" value="${esc(S.code)}" placeholder="1234 5678 …" autocomplete="off"><label for="pin" style="display:block;margin-top:12px"><b>${x.pinL}</b></label><input type="text" id="pin" inputmode="numeric" maxlength="60" value="${esc(S.pin)}" placeholder="1234 5678 …" autocomplete="off"><p class="note">${x.careful}</p><div class="row"><button>${x.joinB}</button></div></form>${note}<p class="note">${x.racePriv}</p>`;
-  const me = R.seats.find(s => s.me), [knock, door] = me?.host && R.asking ? doorBox(x) : ['', ''], here = R.seats.filter(s => s.on).length, leave = `<button type="button" id="leave">${x.leave}</button>`, boss = R.seats.find(s => s.host), start = me?.host ? `<button type="button" class="main" id="go" ${here < 2 ? 'disabled' : ''}>${R.phase === 'over' ? x.rematch : x.startB}</button>` : '';
+  const me = R.seats.find(s => s.me), door = me?.host ? guestBox(x) : '', here = R.seats.filter(s => s.on).length, leave = `<button type="button" id="leave">${x.leave}</button>`, boss = R.seats.find(s => s.host), start = me?.host ? `<button type="button" class="main" id="go" ${here < 2 ? 'disabled' : ''}>${R.phase === 'over' ? x.rematch : x.startB}</button>` : '';
   const wait = me?.host ? (here < 2 ? x.alone : '') : x.waitHost(esc(boss?.name ?? ''));
-  if (R.phase === 'lobby') return `${knock}<h2>${x.lobbyH}</h2><p>${esc(R.set)} · ${x.qN(R.count)}</p>${me?.host ? `<p><b>${x.codeOne}</b></p>` : ''}<div class="code" aria-label="${x.codeL}: ${mine.code.split('').join(' ')}">${grouped(mine.code)}</div><div class="row"><button type="button" id="copyCode">${S.copied === 'code' ? x.copied : x.copyCode}</button><button type="button" id="invite">${S.copied === 'link' ? x.copied : x.copyL}</button></div>${R.pin ? `<p style="margin-top:20px"><b>${x.pinL}</b><br><span class="note">${x.pinN}</span></p><div class="code" id="pinShown">${grouped(R.pin)}</div><div class="row"><button type="button" id="copyPin">${S.copied === 'pin' ? x.copied : x.copyPin}</button></div>` : ''}${S.link ? `<input type="text" id="linkBox" readonly value="${esc(invite())}" aria-label="${x.copyL}">` : ''}<p aria-live="polite"><b>${x.here(here)}</b> ${wait}</p>${door}${me?.host ? tick(R.open) : R.open ? `<p class="note">${x.pubOn}</p>` : ''}<div class="row">${start}${leave}</div>${note}`;
+  if (R.phase === 'lobby') return `<h2>${x.lobbyH}</h2><p>${esc(R.set)} · ${x.qN(R.count)}</p>${me?.host ? `<p><b>${x.codeOne}</b></p>` : ''}<div class="code" aria-label="${x.codeL}: ${mine.code.split('').join(' ')}">${grouped(mine.code)}</div><div class="row"><button type="button" id="copyCode">${S.copied === 'code' ? x.copied : x.copyCode}</button><button type="button" id="invite">${S.copied === 'link' ? x.copied : x.copyL}</button></div>${R.pin ? `<p style="margin-top:20px"><b>${x.pinL}</b><br><span class="note">${x.pinN}</span></p><div class="code" id="pinShown">${grouped(R.pin)}</div><div class="row"><button type="button" id="copyPin">${S.copied === 'pin' ? x.copied : x.copyPin}</button></div>` : ''}${S.link ? `<input type="text" id="linkBox" readonly value="${esc(invite())}" aria-label="${x.copyL}">` : ''}<p aria-live="polite"><b>${x.here(here)}</b> ${wait}</p>${door}${me?.host ? tick(R.open) : R.open ? `<p class="note">${x.pubOn}</p>` : ''}<div class="row">${start}${leave}</div>${note}`;
   if (R.phase === 'count') return `<h2>${x.ready}</h2><p>${x.rules}</p>${note}`;
   if (R.phase === 'over') {
     const rank = [...R.seats].sort((a, b) => a.place - b.place), top = rank.filter(s => s.place === 1), missed = R.review.filter((_, i) => !me?.hits[i]);
-    return `${knock}<h2 aria-live="polite">${top.length > 1 || !lit(top[0]) ? x.draw : top[0].me ? x.youWin : x.wins(esc(top[0].name))}</h2><ol>${rank.map(s => `<li><b>${s.place}.</b><span>${s.me ? `<b>${esc(s.name)}</b>` : esc(s.name)}</span><span>${x.lampsN(lit(s))}</span><small>${(s.ms / 1000).toLocaleString(S.lang, {minimumFractionDigits:1, maximumFractionDigits:1})} s</small></li>`).join('')}</ol><p class="note">${x.tie}</p><p>${wait}</p>${door}<div class="row">${start}${leave}</div>${note}${missed.length ? `<h3 style="margin-top:22px">${x.learnH}</h3><ol>${missed.map(c => `<li><span></span><span>${esc(c.q)}<br><b class="ok">${esc(c.a)}</b></span></li>`).join('')}</ol>` : ''}`;
+    return `<h2 aria-live="polite">${top.length > 1 || !lit(top[0]) ? x.draw : top[0].me ? x.youWin : x.wins(esc(top[0].name))}</h2><ol>${rank.map(s => `<li><b>${s.place}.</b><span>${s.me ? `<b>${esc(s.name)}</b>` : esc(s.name)}</span><span>${x.lampsN(lit(s))}</span><small>${(s.ms / 1000).toLocaleString(S.lang, {minimumFractionDigits:1, maximumFractionDigits:1})} s</small></li>`).join('')}</ol><p class="note">${x.tie}</p><p>${wait}</p>${door}<div class="row">${start}${leave}</div>${note}${missed.length ? `<h3 style="margin-top:22px">${x.learnH}</h3><ol>${missed.map(c => `<li><span></span><span>${esc(c.q)}<br><b class="ok">${esc(c.a)}</b></span></li>`).join('')}</ol>` : ''}`;
   }
   const show = R.phase === 'show', full = 20, gone = full - (R.until - performance.now()) / 1000, done = R.seats.filter(s => s.on && s.done).length;
   return `<p class="note" style="margin-top:0">${x.qOf(R.pos + 1, R.count)}${show ? '' : ` · <b id="secs">${secs()}</b> s`}</p>${show ? '<div class="time"></div>' : `<div class="time"><i style="animation-duration:${full}s;animation-delay:-${Math.max(0, gone).toFixed(2)}s"></i></div>`}
@@ -1351,7 +1358,7 @@ const render = () => {
   $('main').hidden = S.step === 'facts'; $('main').className = S.step + (inTry ? ' sub' : '') + (S.step === 'own' && !S.own ? ' idle' : '');
   document.body.classList.toggle('big', !!S.big && S.step !== 'facts'); $('full').hidden = S.step === 'facts'; $('full').textContent = S.big ? x.small : x.full; $('full').setAttribute('aria-pressed', !!S.big); $('truth').hidden = S.step !== 'facts';
   $('truth').innerHTML = `<h2>${x.factsT}</h2>${x.groups.map(([h, v, tag, items]) => `<section class="group"><h2 style="font-size:26px">${h}</h2><ul class="claims">${items.map(([c, d]) => `<li class="glass-panel"><span class="tag ${v}">${tag}</span><h3>${c}</h3><p>${d}</p></li>`).join('')}</ul></section>`).join('')}`;
-  scene();
+  scene(); drawDoor();
   if (S.phase === 'quiz' && busy && !S.said) $('guess').focus({preventScroll:true}); else if (S.step === 'own' && $('mine') && !$(had)) $('mine').focus({preventScroll:true}); else if (had) $(had)?.focus({preventScroll:true});
   if (busy && S.phase !== 'quiz' && !S.hold) later(tick, 3000);
 };

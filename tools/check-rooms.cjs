@@ -45,8 +45,23 @@ const at = process.argv[2] || 'http://localhost:8787', out = process.argv[3];
   await host.waitForTimeout(800);
   assert.equal(await host.locator('[data-let]').count(), 1);
   await shot(host, 'door-host');
+  // The bar with "Let in" is on the screen wherever the host is: scrolled to the end, on a small screen, on another tab, in full screen
+  const seen = async (where) => {
+    await host.waitForTimeout(150);
+    const [top, hit, free] = await host.evaluate(() => {
+      const on = (e) => { const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2; return y > 0 && y < innerHeight && e.contains(document.elementFromPoint(x, y)); };
+      scrollTo(0, 0); const top = on(document.querySelector('[data-let]')), leave = document.querySelector('#leave'); leave?.scrollIntoView({ block: 'nearest' }); scrollTo(0, document.body.scrollHeight);
+      return [top, on(document.querySelector('[data-let]')), !leave || on(leave)];
+    });
+    assert.ok(top && hit, `Let in is visible: ${where}`); assert.ok(free, `the bar does not cover Leave: ${where}`);
+  };
+  await seen('start'); await host.setViewportSize({ width: 375, height: 700 }); await seen('phone'); await shot(host, 'door-phone');
+  assert.equal(await host.evaluate(() => document.documentElement.scrollWidth), 375);
+  await host.setViewportSize({ width: 1280, height: 900 }); await host.click('#full'); await seen('full screen'); await host.click('#full');
+  await host.click('#n-own'); await seen('another tab'); await host.click('#n-race');
   await host.locator('[data-let]').click();
   await guest.waitForSelector('.code');
+  await host.waitForSelector('#knock', { state: 'hidden', timeout: 3000 }); // the bar goes away assert.equal(await guest.isVisible('#knock'), false);
   assert.equal(await guest.locator('[data-kick]').count(), 0, 'only the host may remove players');
   assert.equal(await guest.isVisible('#pub'), false, 'only the host decides');
   await until(code, (r) => r?.players === 2, 'two players');
