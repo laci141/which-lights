@@ -170,7 +170,25 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     await Promise.all([chat(), claude(999, 75, [[25, false], [25, true], [25, true]]), claude(50, 50, [[25, false], [25, true], [25, true]])]); // what was ready before the limit is kept
   };
 
-  await Promise.all([epub(), word(), pdf(), pictures(), questions(), many()]);
+  // Nothing is uploaded here: the document is with the other AI, and its title and pages come back with the questions
+  const away = async (claude) => {
+    const p = await open(claude ? () => { const f = () => {}; f.limits = async () => ({}); window.claude = { use: async (n) => (n === 'sample' ? f : null) }; } : undefined);
+    const name = () => p.evaluate(() => JSON.parse(localStorage.getItem('lights-memory-v1')).sets[0]);
+    await p.evaluate(() => { navigator.clipboard.writeText = async (x) => { window.copied = x; }; window.open = (u) => { window.opened = u; }; });
+    await p.selectOption('#count', '100'); await p.click('#away'); await p.fill('#only', 'pages 20 to "60"'); await p.click('#chat-Gemini'); await p.waitForSelector('#reply');
+    const text = await p.evaluate(() => window.copied);
+    assert.match(text, /^Write 100 short-answer questions from the document that I attach to this chat, only from this part of it: "pages 20 to \\"60\\""/); assert.match(text, /title: title of the document \| number of pages/); assert.doesNotMatch(text, /<material>/);
+    assert.equal(await p.evaluate(() => window.opened), 'https://gemini.google.com/app'); assert.match(await p.textContent('#how'), /add your document there/); assert.equal(await p.locator('#gaps').count(), 0);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375); if (!claude) await shot(p, 'away');
+    for (const [head, want] of [['title: Human bones | 120', 'Human bones · 120 pages'], ['**Cím:** <b>Csontok</b> \\| 1 oldal', '<b>Csontok</b> · 1 page'], ['Title: Bones | unknown', 'Bones'], ['title: Bones', 'Bones'], ['Here you are:', null]]) {
+      if (!await p.locator('#reply').count()) { await p.click('#n-own'); await p.click('#away'); await p.click('#chat-other'); await p.waitForSelector('#reply'); }
+      await p.fill('#reply', `\`\`\`\n${head}\nOne? = 1 | 2 | 3 | 4\nTwo? = 2 | 3 | 4 | 5\n\`\`\``); await p.click('#useReply'); await p.waitForSelector('#mine');
+      const o = await name(); if (want) assert.equal(o.name, want); else assert.doesNotMatch(o.name, /Here/); assert.equal(o.list.length, 2);
+    }
+    await p.click('#n-own'); await p.click('#away'); assert.equal(await p.inputValue('#only'), ''); await p.click('#away'); assert.equal(await p.locator('#how').count(), 0, 'the button closes it again');
+  };
+
+  await Promise.all([epub(), word(), pdf(), pictures(), questions(), many(), away(false), away(true)]);
   assert.deepEqual(errors, []);
   console.log('files ok');
   await browser.close();

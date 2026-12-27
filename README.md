@@ -15,7 +15,7 @@ A study page: it quizzes you from your own material, brings every question back 
 
 One line for each question: `question = answer`. For a race, wrong answers may follow: `question = answer | wrong | wrong | wrong`. Without them the page uses answers to the other questions, or nearby numbers.
 
-The site runs no AI and needs no key. For ordinary text it offers two ways: a finished request to copy into ChatGPT, Gemini, Claude or any other AI chat, whose reply starts the quiz when you paste it back, or simple fill-in questions made on the page.
+The site runs no AI and needs no key. For ordinary text it offers two ways: a finished request to copy into ChatGPT, Gemini, Claude or any other AI chat, whose reply starts the quiz when you paste it back (with "No upload, just the prompt" the document is attached there and never comes to this page), or simple fill-in questions made on the page.
 
 The questions are kept in the browser. "Save to a file" puts all sets with their progress into one `.json` file, and "Load a file" brings them back, also on another device. The page reminds you when the last file is ten days old and something has changed since.
 
