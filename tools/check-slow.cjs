@@ -47,7 +47,7 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   const maci = await person(375, 800); let b = await guest(maci, 'Maci', code, pin);
   assert.match(await b.textContent('#panel'), /Your request stays/); await shot(b, 'slow-door'); await b.close();
   a = await come(laci); await a.click('#n-film'); await a.waitForSelector('#knock [data-let]'); assert.match(await a.textContent('#knock'), /Maci wants to join/);
-  await a.click('#knock [data-let]'); await a.waitForSelector('#knock', { state: 'hidden' });
+  await a.click('#knock [data-let]'); await a.waitForSelector('#knock [data-let]', { state: 'detached' });
   b = await come(maci); await open(b); await b.waitForSelector('#slNext');
   assert.equal(await b.locator('#pinShown').count(), 0, 'only the host sees code 2'); assert.match(await b.textContent('#panel'), /Laci\s*has finished/); assert.equal((await b.textContent('#k0')), '…', 'no lamps before the end');
   await answer(b, 1, 1, 7); assert.equal(await b.locator('#panel ol').count(), 0); await b.click('#slNext'); await b.waitForSelector('#secs'); await b.waitForTimeout(300); await shot(b, 'slow-ask-phone');
@@ -59,7 +59,24 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
 
   // 3. The third one: now all three see three
   const zoli = await person(); const c = await guest(zoli, 'Zoli', code, pin);
-  await a.click('#n-race'); await a.reload(); await a.waitForSelector('#knock [data-let]'); await a.click('#knock [data-let]'); await a.waitForSelector('#knock', { state: 'hidden' }); await open(a);
+  // The bar of the host: switch on top, "Let in" below it, both on the screen on every tab, in full screen and on a phone, and nothing under it is hidden
+  await a.reload(); await a.waitForSelector('#knock [data-let]');
+  const bar = async (where) => {
+    await a.waitForTimeout(120);
+    const got = await a.evaluate(() => {
+      const box = (s) => document.querySelector(s)?.getBoundingClientRect(), on = (s) => { const e = document.querySelector(s), b = box(s), x = b.x + b.width / 2, y = b.y + b.height / 2; return y > 0 && y < innerHeight && e.contains(document.elementFromPoint(x, y)); }, res = [];
+      for (const y of [0, document.body.scrollHeight]) { scrollTo(0, y); res.push(on('#gate'), on('#knock [data-let]'), box('#gate').bottom <= box('#knock [data-let]').top); }
+      scrollTo(0, 0); const first = [...document.querySelectorAll('#title,#full,#nav button,#langs button,#stage')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().top);
+      return [...res, Math.min(...first) >= box('#knock').bottom - 1, document.documentElement.scrollWidth <= innerWidth];
+    });
+    assert.ok(got.every(Boolean), `${where}: ${got}`);
+  };
+  for (const [w, h] of [[1280, 900], [375, 740]]) {
+    await a.setViewportSize({ width: w, height: h });
+    for (const tab of ['own', 'race', 'film', 'try', 'facts']) { await a.click(`#n-${tab}`); await bar(`${tab} ${w}`); if (await a.isVisible('#full')) { await a.click('#full'); await bar(`${tab} ${w} full screen`); await a.click('#full'); } }
+  }
+  await a.setViewportSize({ width: 1280, height: 900 }); await a.click('#n-film'); await a.click('#toRace'); await a.waitForSelector('#slBack'); await a.click('#slBack'); // straight to the race
+  await a.click('#n-race'); await a.reload(); await a.waitForSelector('#knock [data-let]'); await a.click('#knock [data-let]'); await a.waitForSelector('#knock [data-let]', { state: 'detached' }); await open(a);
   await a.waitForFunction(() => /Still to finish: 1/.test(document.querySelector('#panel').textContent)); assert.deepEqual(await ranking(a), ['Maci 7', 'Laci 5']);
   await c.reload(); await c.waitForSelector('#races'); await open(c); await c.waitForSelector('#slNext'); await answer(c, 1, 8, 6);
   const three = ['Maci 7', 'Zoli 6', 'Laci 5']; assert.deepEqual(await ranking(c), three); assert.match(await c.textContent('#panel'), /order so far/, 'nobody has won while others may still come'); await shot(c, 'slow-three');
@@ -77,7 +94,7 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
 
   // A refused guest, a lost connection, and deleting
   const eva = await person(), d = await guest(eva, '<b>Eva', code, pin);
-  await a.reload(); await a.waitForSelector('#knock [data-refuse]'); assert.equal(await a.locator('#knock b b').count(), 0); await a.click('#knock [data-refuse]'); await a.waitForSelector('#knock', { state: 'hidden' });
+  await a.reload(); await a.waitForSelector('#knock [data-refuse]'); assert.equal(await a.locator('#knock b b').count(), 0); await a.click('#knock [data-refuse]'); await a.waitForSelector('#knock [data-let]', { state: 'detached' });
   await d.reload(); await d.waitForFunction(() => document.querySelector('#open') && !document.querySelector('#races'));
   await b.route('**/api/slow', (r) => r.abort()); await b.click('#slBack'); await open(b); await b.waitForSelector('p.no:not(:empty)', { timeout: 8000 }); assert.match(await b.textContent('p.no'), /could not be reached/);
   await b.unroute('**/api/slow'); assert.deepEqual(await ranking(b), three, 'the result stays on the screen');

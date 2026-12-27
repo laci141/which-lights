@@ -12,7 +12,7 @@
 ### Changed
 - The Race tab offers only this kind of race. The older one, all at the same time, and the list of public rooms are at `/?live`.
 - The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.
-- Who is at the door shows in a bar at the bottom of the screen, on every tab and in full screen, not only at the top of the panel.
+- The host has one bar at the top of the screen, on every tab and in full screen: the switch of the race, and below it who is at the door.
 
 ### Fixed
 - A chosen file is no longer lost when the page is drawn again while the file dialog is open.
