@@ -7,9 +7,9 @@ const TITLE = { hu: 'Melyik fény marad égve?', en: 'Which lights stay on?', ro
 const ROOMS = ['waiting', 'playing'].map((state, i) => ({ code: '1234567890'.repeat(3) + '1' + i, name: 'Ada', set: 'Bones', players: 3 + i, state }));
 // A race at everybody's own time: what the server says at each stage
 const people = (done) => ['Laci', 'Maci', 'Zoli', 'Anna'].map((name, look) => ({ look, name, me: !look, host: !look, state: done && look < 3 ? 'done' : ['new', 'playing', 'done', 'gone'][look], ...(done && look < 3 ? { hits: [true, look < 2], ms: 61234, place: look + 1 } : look ? {} : { hits: [] }) }));
-const race = (more, done) => ({ t: 'state', set: 'Bones', count: 2, ends: Date.now() + 9e8, final: false, host: true, pos: done ? 2 : 0, waiting: 2, pin: '1'.repeat(32), asking: [{ id: 'a1', name: 'Bela' }], seats: people(done), ...more });
+const race = (more, done) => ({ t: 'state', set: 'Bones', count: 2, open: true, final: false, host: true, pos: done ? 2 : 0, waiting: 2, pin: '1'.repeat(32), asking: [{ id: 'a1', name: 'Bela' }], seats: people(done), ...more });
 const last = { pos: 1, pick: 0, q: 'Q?', options: ['A', 'B', 'C', 'D'], right: 1 }, review = [{ q: 'Q?', a: 'A' }, { q: 'Q2?', a: 'B' }];
-const SLOW = { new: race(), ask: race({ ask: { q: 'Q?', options: ['A', 'B', 'C', 'D'], left: 15000 } }), done: race({ last, review }, true), final: race({ final: true, asking: [], review }, true), door: { t: 'wait', ends: Date.now() + 9e8 } };
+const SLOW = { new: race(), ask: race({ ask: { q: 'Q?', options: ['A', 'B', 'C', 'D'], left: 15000 } }), done: race({ last, review }, true), final: race({ final: true, open: false, asking: [], review }, true), door: { t: 'wait', open: true } };
 const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result'];
 
 (async () => {
@@ -47,9 +47,9 @@ const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result']
     await p.fill('#mat', TITLE[lang]); await p.click('#make'); await p.click('#chat-other'); await p.waitForSelector('#reply'); await look('chats');
     await p.click('#sample'); await look('question'); // the bone quiz
     await p.click('#other'); await p.waitForSelector('#bkSave'); await look('backup');
-    for (const s of ['race', 'film', 'facts']) { await p.click(`#n-${s}`); if (s === 'race') await p.waitForSelector('#rooms .set'); await look(s); }
-    await p.click('#n-race'); await p.click('#kindSlow'); await look('slow'); await p.click('#kindNow');
-    await p.evaluate((ends) => localStorage.setItem('lights-races', JSON.stringify([{ code: '9' + '0'.repeat(31), key: 'k'.repeat(20), set: 'Bones', ends, host: true }])), Date.now() + 9e8);
+    for (const s of ['race', 'film', 'facts']) { await p.click(`#n-${s}`); if (s === 'race') await p.waitForSelector('#join'); await look(s); }
+    await p.goto(url + '?live#race'); await p.waitForSelector('#rooms .set'); await look('live'); await p.goto(url);
+    await p.evaluate(() => localStorage.setItem('lights-races', JSON.stringify([{ code: '9' + '0'.repeat(31), key: 'k'.repeat(20), set: 'Bones', host: true }])));
     for (stage of Object.keys(SLOW)) { // each time as if the page were opened again
       await p.reload(); await p.click('#n-race'); await p.waitForFunction(() => document.querySelector('#races .note') && !document.querySelector('#races .note').textContent.startsWith('…')); await look('slow-list-' + stage);
       await p.click('[data-slow]'); await p.waitForSelector('#slBack'); await look('slow-' + stage);

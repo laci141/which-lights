@@ -9,7 +9,7 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   const browser = await chromium.launch(), errors = [];
   const come = async (context) => {
     const page = await context.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`${at}/#race`); await page.waitForSelector('#kindSlow'); return page;
+    await page.goto(`${at}/#race`); await page.waitForSelector('#open'); return page;
   };
   const person = (width = 1280, height = 900) => browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
   const shot = (page, name) => out && page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
@@ -28,14 +28,14 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   };
   const ranking = (page) => page.$$eval('#panel ol:first-of-type li', (e) => e.map((li) => li.children[1].textContent + ' ' + parseInt(li.children[2].textContent, 10)));
   const guest = async (context, name, code, pin) => {
-    const page = await come(context); await page.goto(`${at}/#join=${code}`); await page.reload(); await page.waitForSelector('#kindSlow');
+    const page = await come(context); await page.goto(`${at}/#join=${code}`); await page.reload(); await page.waitForSelector('#open');
     await page.fill('#me', name); if (!await page.inputValue('#code')) await page.fill('#code', code); await page.fill('#pin', pin); await page.click('#join button'); await page.waitForSelector('#slBack');
     return page;
   };
 
   // 1. The first player opens a race, starts alone, stops in the middle and closes the page
   const laci = await person(); let a = await come(laci);
-  await a.fill('#me', 'Laci'); await a.click('#kindSlow'); await a.selectOption('#slDays', '21'); await shot(a, 'slow-start'); await a.click('#open');
+  await a.fill('#me', 'Laci'); assert.equal(await a.locator('#rooms, #pub').count(), 0); await shot(a, 'slow-start'); await a.click('#open');
   await a.waitForSelector('#pinShown'); const code = (await a.textContent('.code')).replace(/\D/g, ''), pin = (await a.textContent('#pinShown')).replace(/\D/g, '');
   assert.match(code, /^9\d{31}$/); assert.match(pin, /^\d{32}$/); await shot(a, 'slow-room');
   await answer(a, 1, 3, 5, true); await a.close();
@@ -64,20 +64,25 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   await c.reload(); await c.waitForSelector('#races'); await open(c); await c.waitForSelector('#slNext'); await answer(c, 1, 8, 6);
   const three = ['Maci 7', 'Zoli 6', 'Laci 5']; assert.deepEqual(await ranking(c), three); assert.match(await c.textContent('#panel'), /order so far/, 'nobody has won while others may still come'); await shot(c, 'slow-three');
   for (const p of [a, b]) { await p.reload(); await p.waitForSelector('#races'); await open(p); await p.waitForFunction(() => document.querySelectorAll('#panel ol:first-of-type li').length === 3); assert.deepEqual(await ranking(p), three); assert.equal(await p.locator('.opts').count(), 0, 'later only the result shows'); }
-  // After the deadline there is a winner
-  await b.route('**/api/slow', async (r) => { const got = await r.fetch(), m = await got.json(); await r.fulfill({ json: { ...m, final: true, ends: Date.now() - 1000 } }); });
-  await b.reload(); await b.waitForSelector('#races'); await open(b); await b.waitForFunction(() => /You won!/.test(document.querySelector('#panel').textContent)); assert.equal(await b.locator('#slNext').count(), 0); await shot(b, 'slow-final-phone'); await b.unroute('**/api/slow');
-  await b.reload(); await b.waitForSelector('#races'); await open(b); await b.waitForSelector('#panel ol');
+  // The switch at the top: green ON, red OFF, only for the host. Closed means a winner; it can be opened again
+  assert.equal(await b.locator('#gate').count(), 0); assert.match(await b.textContent('#panel'), /The race is open/);
+  const colour = () => a.$eval('#gate', (e) => { const [r, g] = getComputedStyle(e).backgroundImage.match(/\d+/g).map(Number); return [e.textContent, e.getAttribute('aria-checked'), g > r ? 'green' : 'red', getComputedStyle(e).opacity]; });
+  assert.deepEqual(await colour(), ['Race: ON', 'true', 'green', '1']); await shot(a, 'slow-on');
+  await a.click('#gate'); await a.waitForSelector('#gate.shut'); assert.deepEqual(await colour(), ['Race: OFF', 'false', 'red', '1']); await shot(a, 'slow-off');
+  assert.match(await a.textContent('#panel'), /Maci won!/); assert.equal(await a.locator('#pinShown').count(), 0);
+  await b.reload(); await b.waitForSelector('#races'); await open(b); await b.waitForFunction(() => /You won!/.test(document.querySelector('#panel').textContent)); assert.match(await b.textContent('#panel'), /host has closed/); await shot(b, 'slow-final-phone');
+  const late = await come(await person()); await late.fill('#code', code); await late.fill('#pin', pin); await late.click('#join button'); await late.waitForFunction(() => /closed now/.test(document.querySelector('p.no')?.textContent)); await late.close();
+  await a.click('#gate'); await a.waitForSelector('#gate.on'); await a.waitForSelector('#pinShown');
   assert.equal(await a.$$eval('.tw', (e) => e.map((t) => t.querySelectorAll('.lamp.on').length).join()), '5,7,6');
 
   // A refused guest, a lost connection, and deleting
   const eva = await person(), d = await guest(eva, '<b>Eva', code, pin);
   await a.reload(); await a.waitForSelector('#knock [data-refuse]'); assert.equal(await a.locator('#knock b b').count(), 0); await a.click('#knock [data-refuse]'); await a.waitForSelector('#knock', { state: 'hidden' });
-  await d.reload(); await d.waitForFunction(() => document.querySelector('#kindSlow') && !document.querySelector('#races'));
+  await d.reload(); await d.waitForFunction(() => document.querySelector('#open') && !document.querySelector('#races'));
   await b.route('**/api/slow', (r) => r.abort()); await b.click('#slBack'); await open(b); await b.waitForSelector('p.no:not(:empty)', { timeout: 8000 }); assert.match(await b.textContent('p.no'), /could not be reached/);
   await b.unroute('**/api/slow'); assert.deepEqual(await ranking(b), three, 'the result stays on the screen');
-  await a.waitForSelector('#races'); await open(a); await a.click('#slQuit'); await a.click('#slQuit'); await a.waitForFunction(() => document.querySelector('#kindSlow') && !document.querySelector('#races'));
-  await b.reload(); await b.waitForFunction(() => document.querySelector('#kindSlow') && !document.querySelector('#races')); // deleted for everybody
+  await a.waitForSelector('#races'); await open(a); await a.click('#slQuit'); await a.click('#slQuit'); await a.waitForFunction(() => document.querySelector('#open') && !document.querySelector('#races'));
+  await b.reload(); await b.waitForFunction(() => document.querySelector('#open') && !document.querySelector('#races')); // deleted for everybody
   assert.deepEqual(errors, []);
   console.log('slow ok');
   await browser.close();

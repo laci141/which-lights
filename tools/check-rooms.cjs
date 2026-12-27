@@ -1,4 +1,5 @@
 // Checks the list of public rooms in real browsers against `npm start`: node tools/check-rooms.cjs [address] [folder for pictures]
+// The race where all play at the same time; the page shows it only at /?live
 // Needs Playwright (npm i -g playwright). Exits with 1 when something is wrong.
 const { chromium } = require(`${require('child_process').execSync('npm root -g').toString().trim()}/playwright`);
 const assert = require('node:assert/strict');
@@ -9,7 +10,7 @@ const at = process.argv[2] || 'http://localhost:8787', out = process.argv[3];
   const player = async (name, viewport = { width: 1280, height: 900 }) => {
     const page = await (await browser.newContext({ viewport })).newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
-    await page.goto(`${at}/#race`);
+    await page.goto(`${at}/?live#race`);
     await page.fill('#me', name);
     return page;
   };

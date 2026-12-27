@@ -84,7 +84,7 @@ async function slow(request, env) {
     if (await guard.over('open')) return refuse('slow');
     await guard.note('open');
     const code = roomCode(true);
-    return Response.json({ code, ...(await env.SLOW.getByName(code).open({ code, pin: newCode(), owner: m.key, name: m.me, set, days: m.days })) });
+    return Response.json({ code, ...(await env.SLOW.getByName(code).open({ code, pin: newCode(), owner: m.key, name: m.me, set })) });
   }
   if (typeof m.code !== 'string' || !SLOW.test(m.code) || body.length > 1000) return new Response('Not found', { status: 404 });
   const got = await env.SLOW.getByName(m.code).act(m, await guard.shut());
@@ -355,7 +355,7 @@ export class Room extends DurableObject {
   async webSocketError(ws) { await this.webSocketClose(ws); }
 }
 
-/** One race that everybody plays at their own time. It lives until a week after its deadline. */
+/** One race that everybody plays at their own time. It lives until the host deletes it or nobody opens it for a long time. */
 export class Slow extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -364,11 +364,14 @@ export class Slow extends DurableObject {
   }
 
   async open(start) {
-    this.race = create(start, Date.now());
+    this.race = create(start);
     await this.ctx.storage.put('race', this.race);
-    await this.ctx.storage.setAlarm(this.race.ends + KEEP);
+    await this.#stay();
     return view(this.race, start.owner, Date.now());
   }
+
+  /** Puts off the end; once a day is enough. */
+  async #stay() { if (Date.now() - (this.stayed ?? 0) < 24 * HOUR) return; this.stayed = Date.now(); await this.ctx.storage.setAlarm(this.stayed + KEEP); }
 
   async act(m, shut) {
     const now = Date.now(), { race } = this, second = Math.floor(now / 1000), pace = this.pace.get(m.key);
@@ -379,6 +382,7 @@ export class Slow extends DurableObject {
     const before = JSON.stringify(race), why = act(race, m, now);
     if (JSON.stringify(race) !== before) await this.ctx.storage.put('race', race);
     if (why) return { t: 'refused', why };
+    await this.#stay();
     return m.t === 'quit' ? { t: 'refused', why: 'gone' } : view(race, m.key, now);
   }
 
@@ -387,7 +391,7 @@ export class Slow extends DurableObject {
     this.race = null; this.ended = true;
     await this.ctx.storage.deleteAll();
     await this.ctx.storage.put('ended', true);
-    await this.ctx.storage.setAlarm(Date.now() + 30 * 24 * HOUR);
+    await this.ctx.storage.setAlarm(Date.now() + 365 * 24 * HOUR);
   }
 
   async alarm() { if (this.race) await this.#end(); else { this.ended = false; await this.ctx.storage.deleteAll(); } }

@@ -7,9 +7,10 @@
 - Sets of 35, 50, 75 and 100 questions. A chat may send them in several answers, and Claude writes them in portions. The chosen number is remembered.
 - Save all sets with their progress to a file and load it again, here or on another device, with a reminder when the last file is ten days old. `tools/check-backup.cjs` checks it.
 - A warning when the browser has no room left or does not allow saving, and a request to the browser to keep the data.
-- A race that everybody plays at their own time, with a deadline of 1 day to 3 weeks. Requests to join wait for the host, players can stop between questions, and whoever has finished sees the order of all who have finished so far. `tools/check-slow.cjs` checks it.
+- A race that everybody plays at their own time. The host opens and closes it with a switch (green ON, red OFF); there is no deadline. Requests to join wait for the host, players can stop between questions, and whoever has finished sees the order of all who have finished so far. `tools/check-slow.cjs` checks it.
 
 ### Changed
+- The Race tab offers only this kind of race. The older one, all at the same time, and the list of public rooms are at `/?live`.
 - The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.
 - Who is at the door shows in a bar at the bottom of the screen, on every tab and in full screen, not only at the top of the panel.
 

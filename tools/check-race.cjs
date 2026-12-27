@@ -1,4 +1,5 @@
 // Plays a whole race in real browsers against `npm start`: node tools/check-race.cjs [address] [folder for pictures]
+// The race where all play at the same time; the page shows it only at /?live
 // Needs Playwright (npm i -g playwright). Exits with 1 when something is wrong.
 const { chromium } = require(`${require('child_process').execSync('npm root -g').toString().trim()}/playwright`);
 const assert = require('node:assert/strict');
@@ -7,7 +8,7 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
 
 (async () => {
   const browser = await chromium.launch(), errors = [];
-  const player = async (name, viewport, path = '/#race') => {
+  const player = async (name, viewport, path = '/?live#race') => {
     const page = await (await browser.newContext({ viewport })).newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.goto(at + path);
