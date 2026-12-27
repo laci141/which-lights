@@ -13,6 +13,7 @@
 - The Race tab offers only this kind of race. The older one, all at the same time, and the list of public rooms are at `/?live`.
 - The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.
 - The host has one bar at the top of the screen, on every tab and in full screen: the switch of the race, and below it who is at the door.
+- A race has no clock any more: a question waits for its answer, only the lamps count, and equal lamps share a place. Before the start the page asks players to answer from memory.
 
 ### Fixed
 - A chosen file is no longer lost when the page is drawn again while the file dialog is open.

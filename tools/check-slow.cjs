@@ -17,7 +17,7 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   /** Answers questions `from` to `to`, the first `good` of all eight right. */
   const answer = async (page, from, to, good, keys) => {
     for (let q = from; q <= to; q++) {
-      await page.click('#slNext'); await page.waitForSelector('#secs');
+      await page.click('#slNext'); await page.waitForSelector('#opt0:not([disabled])'); assert.equal(await page.locator('#secs, .time').count(), 0, 'no clock');
       assert.match(await page.textContent('#panel .note'), new RegExp(`Question ${q} of 8`));
       const text = await page.textContent('#panel h2'), want = RIGHT[Object.keys(RIGHT).find((k) => text.startsWith(k))];
       const right = (await page.$$eval('.opts span', (e) => e.map((x) => x.textContent))).indexOf(want); assert.ok(right >= 0, text);
@@ -37,7 +37,7 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   const laci = await person(); let a = await come(laci);
   await a.fill('#me', 'Laci'); assert.equal(await a.locator('#rooms, #pub').count(), 0); await shot(a, 'slow-start'); await a.click('#open');
   await a.waitForSelector('#pinShown'); const code = (await a.textContent('.code')).replace(/\D/g, ''), pin = (await a.textContent('#pinShown')).replace(/\D/g, '');
-  assert.match(code, /^9\d{31}$/); assert.match(pin, /^\d{32}$/); await shot(a, 'slow-room');
+  assert.match(code, /^9\d{31}$/); assert.match(pin, /^\d{32}$/); assert.match(await a.textContent('#head'), /from memory/); assert.doesNotMatch(await a.textContent('#panel'), /20 seconds/); await shot(a, 'slow-room');
   await answer(a, 1, 3, 5, true); await a.close();
   a = await come(laci); await a.waitForFunction(() => /answered 3 of 8/.test(document.querySelector('#races')?.textContent)); await shot(a, 'slow-list'); await open(a);
   await a.waitForSelector('.opts .yes'); await answer(a, 4, 8, 5);
@@ -50,9 +50,9 @@ const RIGHT = { 'How many bones does': '206', 'Which is the longest': 'The thigh
   await a.click('#knock [data-let]'); await a.waitForSelector('#knock [data-let]', { state: 'detached' });
   b = await come(maci); await open(b); await b.waitForSelector('#slNext');
   assert.equal(await b.locator('#pinShown').count(), 0, 'only the host sees code 2'); assert.match(await b.textContent('#panel'), /Laci\s*has finished/); assert.equal((await b.textContent('#k0')), '…', 'no lamps before the end');
-  await answer(b, 1, 1, 7); assert.equal(await b.locator('#panel ol').count(), 0); await b.click('#slNext'); await b.waitForSelector('#secs'); await b.waitForTimeout(300); await shot(b, 'slow-ask-phone');
+  await answer(b, 1, 1, 7); assert.equal(await b.locator('#panel ol').count(), 0); await b.click('#slNext'); await b.waitForSelector('#opt0:not([disabled])'); await b.waitForTimeout(300); await shot(b, 'slow-ask-phone');
   assert.equal(await b.evaluate(() => document.documentElement.scrollWidth), 375);
-  await b.reload(); await b.waitForSelector('#races'); await open(b); await b.waitForSelector('#secs'); // the open question is still there after closing the page
+  await b.reload(); await b.waitForSelector('#races'); await open(b); await b.waitForSelector('#opt0:not([disabled])'); // the open question is still there after closing the page
   { const text = await b.textContent('#panel h2'), want = RIGHT[Object.keys(RIGHT).find((k) => text.startsWith(k))]; await b.click(`#opt${(await b.$$eval('.opts span', (e) => e.map((x) => x.textContent))).indexOf(want)}`); await b.waitForSelector('.opts .yes'); }
   await answer(b, 3, 8, 7);
   assert.deepEqual(await ranking(b), ['Maci 7', 'Laci 5'], 'the second one sees one and two'); await shot(b, 'slow-two-phone');

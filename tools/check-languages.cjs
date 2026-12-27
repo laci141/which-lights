@@ -6,10 +6,10 @@ const file = path.resolve(__dirname, '../public/index.html'), url = 'http://page
 const TITLE = { hu: 'Melyik fény marad égve?', en: 'Which lights stay on?', ro: 'Ce lumini rămân aprinse?', de: 'Welche Lichter bleiben an?' };
 const ROOMS = ['waiting', 'playing'].map((state, i) => ({ code: '1234567890'.repeat(3) + '1' + i, name: 'Ada', set: 'Bones', players: 3 + i, state }));
 // A race at everybody's own time: what the server says at each stage
-const people = (done) => ['Laci', 'Maci', 'Zoli', 'Anna'].map((name, look) => ({ look, name, me: !look, host: !look, state: done && look < 3 ? 'done' : ['new', 'playing', 'done', 'gone'][look], ...(done && look < 3 ? { hits: [true, look < 2], ms: 61234, place: look + 1 } : look ? {} : { hits: [] }) }));
+const people = (done) => ['Laci', 'Maci', 'Zoli', 'Anna'].map((name, look) => ({ look, name, me: !look, host: !look, state: done && look < 3 ? 'done' : ['new', 'playing', 'done', 'gone'][look], ...(done && look < 3 ? { hits: [true, look < 2], place: look + 1 } : look ? {} : { hits: [] }) }));
 const race = (more, done) => ({ t: 'state', set: 'Bones', count: 2, open: true, final: false, host: true, pos: done ? 2 : 0, waiting: 2, pin: '1'.repeat(32), asking: [{ id: 'a1', name: 'Bela' }], seats: people(done), ...more });
 const last = { pos: 1, pick: 0, q: 'Q?', options: ['A', 'B', 'C', 'D'], right: 1 }, review = [{ q: 'Q?', a: 'A' }, { q: 'Q2?', a: 'B' }];
-const SLOW = { new: race(), ask: race({ ask: { q: 'Q?', options: ['A', 'B', 'C', 'D'], left: 15000 } }), done: race({ last, review }, true), final: race({ final: true, open: false, asking: [], review }, true), door: { t: 'wait', open: true } };
+const SLOW = { new: race(), ask: race({ ask: { q: 'Q?', options: ['A', 'B', 'C', 'D'] } }), done: race({ last, review }, true), final: race({ final: true, open: false, asking: [], review }, true), door: { t: 'wait', open: true } };
 const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result'];
 
 (async () => {

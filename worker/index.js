@@ -367,23 +367,23 @@ export class Slow extends DurableObject {
     this.race = create(start);
     await this.ctx.storage.put('race', this.race);
     await this.#stay();
-    return view(this.race, start.owner, Date.now());
+    return view(this.race, start.owner);
   }
 
   /** Puts off the end; once a day is enough. */
   async #stay() { if (Date.now() - (this.stayed ?? 0) < 24 * HOUR) return; this.stayed = Date.now(); await this.ctx.storage.setAlarm(this.stayed + KEEP); }
 
   async act(m, shut) {
-    const now = Date.now(), { race } = this, second = Math.floor(now / 1000), pace = this.pace.get(m.key);
+    const { race } = this, second = Math.floor(Date.now() / 1000), pace = this.pace.get(m.key);
     if (!race) return { t: 'refused', why: shut ? 'slow' : this.ended ? 'missing' : 'wrong' };
     if (pace?.second === second) { if (++pace.n > 10) return { t: 'busy' }; } else { if (this.pace.size > 100) this.pace.clear(); this.pace.set(m.key, { second, n: 1 }); }
     if (shut && ![...race.seats, ...race.asking].some((s) => s.key === m.key)) return { t: 'refused', why: 'slow' };
     if (m.t === 'delete' && m.key === race.owner) { await this.#end(); return { t: 'refused', why: 'gone' }; }
-    const before = JSON.stringify(race), why = act(race, m, now);
+    const before = JSON.stringify(race), why = act(race, m);
     if (JSON.stringify(race) !== before) await this.ctx.storage.put('race', race);
     if (why) return { t: 'refused', why };
     await this.#stay();
-    return m.t === 'quit' ? { t: 'refused', why: 'gone' } : view(race, m.key, now);
+    return m.t === 'quit' ? { t: 'refused', why: 'gone' } : view(race, m.key);
   }
 
   /** An old invitation is not a wrong try, so the code is remembered for a while, without anything else. */
