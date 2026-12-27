@@ -11,6 +11,9 @@
 ### Changed
 - The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.
 
+### Fixed
+- A chosen file is no longer lost when the page is drawn again while the file dialog is open.
+
 ## 2026-12-26
 
 ### Added

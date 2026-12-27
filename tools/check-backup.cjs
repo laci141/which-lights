@@ -74,7 +74,21 @@ const file = path.resolve(__dirname, '../public/index.html'), url = 'http://page
     const yes = await open(start, use('yes')); await yes.click('#bkSave'); await yes.waitForSelector('#bkState:not(.no)'); assert.equal(JSON.parse(await yes.evaluate(() => window.saved.data)).sets.length, 1);
     const no = await open(start, use('no')); await no.click('#bkSave'); await no.waitForFunction(() => window.saved); assert.match(await no.textContent('#bkState.no'), /no saved file/);
   };
-  await Promise.all([round(), merge(), bad(), remind(), full(), claude()]);
+  // The panel is drawn again while the file dialog is open: the file still arrives, once
+  const dialog = async () => {
+    for (const again of [true, false]) {
+      const p = await open({ lang: 'en', sets: [set('a', 5)] });
+      const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.click('label[for=bkFile]')]);
+      if (again) await p.evaluate(() => document.querySelector('#lang-de').click());
+      await chooser.setFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pack(set('b', 5)))) });
+      await p.waitForSelector('#bkSaid', { timeout: 5000 }); assert.match(await p.textContent('#bkSaid'), /1, .*: 0, .*: 0/); assert.equal((await kept(p)).sets.length, 2);
+      const [notes] = await Promise.all([p.waitForEvent('filechooser'), p.click('label[for=file]')]);
+      if (again) await p.evaluate(() => document.querySelector('#lang-en').click());
+      await notes.setFiles({ name: 'n.txt', mimeType: 'text/plain', buffer: Buffer.from('My notes.') });
+      await p.waitForFunction(() => document.querySelector('#mat').value, null, { timeout: 5000 }); assert.equal(await p.inputValue('#mat'), 'My notes.');
+    }
+  };
+  await Promise.all([round(), merge(), bad(), remind(), full(), claude(), dialog()]);
   assert.deepEqual(errors, []);
   console.log('backup ok');
   await browser.close();

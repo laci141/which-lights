@@ -1452,7 +1452,10 @@ document.addEventListener('paste', e => { if (e.target.id === 'reply') setTimeou
 }); }); // the answer of the chat starts the quiz by itself
 document.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') S.help = e.target.open; }, true);
 document.addEventListener('submit', e => { e.preventDefault(); const id = e.target.id; if (id === 'quiz') answer($('guess').value); else if (id === 'join') joinRoom(); else if (id === 'ownForm') { S.own.show = true; render(); } else grade(); });
-document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files.length) addFiles([...e.target.files]); else if (e.target.id === 'bkFile' && e.target.files.length) restore(e.target.files[0]); });
+const picked = i => { if (!i.files?.length) return; if (i.id === 'file') addFiles([...i.files]); else if (i.id === 'bkFile') restore(i.files[0]); };
+document.addEventListener('change', e => picked(e.target));
+// The panel may be drawn again while the file dialog is open; then the old button, no longer on the page, still gets the file
+document.addEventListener('click', e => { const i = e.target; if (i.type === 'file') i.onchange = () => { if (!i.isConnected) picked(i); }; });
 const dropping = e => S.step === 'own' && !S.own && !ctl && e.dataTransfer?.types.includes('Files');
 document.addEventListener('dragover', e => { if (dropping(e)) { e.preventDefault(); $('panel').classList.add('drop'); } });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('panel').classList.remove('drop'); });
