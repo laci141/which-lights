@@ -3,6 +3,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { PLACES, TIMES, attempt, cleanName, cleanSet, deal, notice, places, tooMany } from './race.js';
+import { KEEP, act, create, view } from './slow.js';
 
 const CODE = /^\d{32}$/;
 const KEY = /^[\w-]{16,64}$/;
@@ -21,6 +22,9 @@ const newCode = () => {
   while (code.length < 32) for (const n of crypto.getRandomValues(new Uint8Array(32))) if (n < 250 && code.length < 32) code += n % 10; // 250: every digit equally likely
   return code;
 };
+// The first digit tells the page and the server which kind of race it is: 9 for one that everybody plays at their own time
+const SLOW = /^9\d{31}$/;
+const roomCode = (slow) => { for (;;) { const code = newCode(); if (slow) return `9${code.slice(1)}`; if (code[0] !== '9') return code; } };
 
 /** A name for one internet connection that does not show its address. An IPv6 connection owns the whole first half. */
 const sender = async (request) => {
@@ -50,11 +54,12 @@ export default {
       if (await guard.over('open')) return new Response('Too many rooms', { status: 429 });
       await guard.note('open');
       for (let i = 0; i < 6; i++) {
-        const code = newCode();
+        const code = roomCode(false);
         if (await env.ROOMS.getByName(code).claim(code, set, open, owner)) return Response.json({ code });
       }
       return new Response('No free room', { status: 503 });
     }
+    if (url.pathname === '/api/slow' && request.method === 'POST') return slow(request, env);
     const code = url.pathname.match(/^\/api\/rooms\/(\d+)$/)?.[1];
     if (!code || !CODE.test(code)) return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
@@ -64,6 +69,28 @@ export default {
     return env.ROOMS.getByName(code).fetch(inner);
   },
 };
+
+/** A race at everybody's own time. Codes and keys come in the body, so that they are in no address and in no log. */
+async function slow(request, env) {
+  const body = await request.text(), refuse = (why, left) => Response.json({ t: 'refused', why, left });
+  if (body.length > BODY) return new Response('Too long', { status: 413 });
+  let m = null;
+  try { m = JSON.parse(body); } catch { /* answered below */ }
+  if (!KEY.test(typeof m?.key === 'string' ? m.key : '')) return new Response('No key', { status: 400 });
+  const guard = env.GUARD.getByName(await sender(request));
+  if (m.t === 'new') {
+    const set = cleanSet(m);
+    if (!set) return refuse('few');
+    if (await guard.over('open')) return refuse('slow');
+    await guard.note('open');
+    const code = roomCode(true);
+    return Response.json({ code, ...(await env.SLOW.getByName(code).open({ code, pin: newCode(), owner: m.key, name: m.me, set, days: m.days })) });
+  }
+  if (typeof m.code !== 'string' || !SLOW.test(m.code) || body.length > 1000) return new Response('Not found', { status: 404 });
+  const got = await env.SLOW.getByName(m.code).act(m, await guard.shut());
+  if (got.why === 'wrong' || got.why === 'pin') { const left = await guard.note('wrong'); return refuse(left ? got.why : 'slow', left); }
+  return Response.json(got);
+}
 
 /** Remembers for a while what went wrong from one connection: wrong codes, refused requests, opened rooms. */
 export class Guard extends DurableObject {
@@ -326,4 +353,42 @@ export class Room extends DurableObject {
   async webSocketClose(ws) { const key = ws.deserializeAttachment(); ws.serializeAttachment(null); if (typeof key === 'string') await this.#gone(key); }
 
   async webSocketError(ws) { await this.webSocketClose(ws); }
+}
+
+/** One race that everybody plays at their own time. It lives until a week after its deadline. */
+export class Slow extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => { this.race = (await ctx.storage.get('race')) ?? null; this.ended = !this.race && !!(await ctx.storage.get('ended')); });
+    this.pace = new Map();
+  }
+
+  async open(start) {
+    this.race = create(start, Date.now());
+    await this.ctx.storage.put('race', this.race);
+    await this.ctx.storage.setAlarm(this.race.ends + KEEP);
+    return view(this.race, start.owner, Date.now());
+  }
+
+  async act(m, shut) {
+    const now = Date.now(), { race } = this, second = Math.floor(now / 1000), pace = this.pace.get(m.key);
+    if (!race) return { t: 'refused', why: shut ? 'slow' : this.ended ? 'missing' : 'wrong' };
+    if (pace?.second === second) { if (++pace.n > 10) return { t: 'busy' }; } else { if (this.pace.size > 100) this.pace.clear(); this.pace.set(m.key, { second, n: 1 }); }
+    if (shut && ![...race.seats, ...race.asking].some((s) => s.key === m.key)) return { t: 'refused', why: 'slow' };
+    if (m.t === 'delete' && m.key === race.owner) { await this.#end(); return { t: 'refused', why: 'gone' }; }
+    const before = JSON.stringify(race), why = act(race, m, now);
+    if (JSON.stringify(race) !== before) await this.ctx.storage.put('race', race);
+    if (why) return { t: 'refused', why };
+    return m.t === 'quit' ? { t: 'refused', why: 'gone' } : view(race, m.key, now);
+  }
+
+  /** An old invitation is not a wrong try, so the code is remembered for a while, without anything else. */
+  async #end() {
+    this.race = null; this.ended = true;
+    await this.ctx.storage.deleteAll();
+    await this.ctx.storage.put('ended', true);
+    await this.ctx.storage.setAlarm(Date.now() + 30 * 24 * HOUR);
+  }
+
+  async alarm() { if (this.race) await this.#end(); else { this.ended = false; await this.ctx.storage.deleteAll(); } }
 }

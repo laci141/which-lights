@@ -5,6 +5,11 @@ const { chromium } = require('playwright'), assert = require('assert/strict'), p
 const file = path.resolve(__dirname, '../public/index.html'), url = 'http://page.test/', shots = process.argv[2];
 const TITLE = { hu: 'Melyik fény marad égve?', en: 'Which lights stay on?', ro: 'Ce lumini rămân aprinse?', de: 'Welche Lichter bleiben an?' };
 const ROOMS = ['waiting', 'playing'].map((state, i) => ({ code: '1234567890'.repeat(3) + '1' + i, name: 'Ada', set: 'Bones', players: 3 + i, state }));
+// A race at everybody's own time: what the server says at each stage
+const people = (done) => ['Laci', 'Maci', 'Zoli', 'Anna'].map((name, look) => ({ look, name, me: !look, host: !look, state: done && look < 3 ? 'done' : ['new', 'playing', 'done', 'gone'][look], ...(done && look < 3 ? { hits: [true, look < 2], ms: 61234, place: look + 1 } : look ? {} : { hits: [] }) }));
+const race = (more, done) => ({ t: 'state', set: 'Bones', count: 2, ends: Date.now() + 9e8, final: false, host: true, pos: done ? 2 : 0, waiting: 2, pin: '1'.repeat(32), asking: [{ id: 'a1', name: 'Bela' }], seats: people(done), ...more });
+const last = { pos: 1, pick: 0, q: 'Q?', options: ['A', 'B', 'C', 'D'], right: 1 }, review = [{ q: 'Q?', a: 'A' }, { q: 'Q2?', a: 'B' }];
+const SLOW = { new: race(), ask: race({ ask: { q: 'Q?', options: ['A', 'B', 'C', 'D'], left: 15000 } }), done: race({ last, review }, true), final: race({ final: true, asking: [], review }, true), door: { t: 'wait', ends: Date.now() + 9e8 } };
 const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result'];
 
 (async () => {
@@ -14,7 +19,8 @@ const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result']
     const p = await browser.newPage({ viewport: { width, height: width > 600 ? 800 : 740 }, reducedMotion: 'reduce' });
     p.on('pageerror', (e) => errors.push(`${lang} ${width}: ${e}`));
     // The page as it is on the site, so that the race is there too
-    await p.route(url + '**', (r) => new URL(r.request().url()).pathname === '/' ? r.fulfill({ path: file, contentType: 'text/html' }) : r.fulfill({ json: { rooms: r.request().url().endsWith('/open') ? ROOMS : true } }));
+    let stage = 'new';
+    await p.route(url + '**', (r) => r.request().url().endsWith('/api/slow') ? r.fulfill({ json: SLOW[stage] }) : new URL(r.request().url()).pathname === '/' ? r.fulfill({ path: file, contentType: 'text/html' }) : r.fulfill({ json: { rooms: r.request().url().endsWith('/open') ? ROOMS : true } }));
     await p.goto(url);
     assert.equal(await p.locator('#langs button').count(), 4);
     await p.click(`#lang-${lang}`);
@@ -42,6 +48,13 @@ const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result']
     await p.click('#sample'); await look('question'); // the bone quiz
     await p.click('#other'); await p.waitForSelector('#bkSave'); await look('backup');
     for (const s of ['race', 'film', 'facts']) { await p.click(`#n-${s}`); if (s === 'race') await p.waitForSelector('#rooms .set'); await look(s); }
+    await p.click('#n-race'); await p.click('#kindSlow'); await look('slow'); await p.click('#kindNow');
+    await p.evaluate((ends) => localStorage.setItem('lights-races', JSON.stringify([{ code: '9' + '0'.repeat(31), key: 'k'.repeat(20), set: 'Bones', ends, host: true }])), Date.now() + 9e8);
+    for (stage of Object.keys(SLOW)) { // each time as if the page were opened again
+      await p.reload(); await p.click('#n-race'); await p.waitForFunction(() => document.querySelector('#races .note') && !document.querySelector('#races .note').textContent.startsWith('…')); await look('slow-list-' + stage);
+      await p.click('[data-slow]'); await p.waitForSelector('#slBack'); await look('slow-' + stage);
+    }
+    await p.evaluate(() => localStorage.removeItem('lights-races')); await p.reload();
     await p.click('#n-film');
     for (let i = 0; i < 7; i++) { await p.click(`#ch${i}`); await look(`film-${i + 1}`); }
     await p.click('#n-try');

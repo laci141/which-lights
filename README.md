@@ -7,7 +7,7 @@ A study page: it quizzes you from your own material, brings every question back 
 | Tab | What happens |
 | --- | --- |
 | Quiz me | Questions from pasted lines, Word, text, PDF or EPUB files and photos; they return after 1, 3, 7, 14 and 30 days |
-| Race | Two to eight players answer the same questions at the same time; every right answer lights a lamp in their tower |
+| Race | Two to eight players answer the same questions at the same time; every right answer lights a lamp in their tower. Or everybody plays at their own time before a deadline, and the ranking grows as they finish |
 | Animation | One minute about two students and what they still know a week later |
 | Try the methods, What is true | Small experiments, and study methods sorted by how well they are supported, with sources |
 
