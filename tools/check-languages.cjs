@@ -38,6 +38,7 @@ const TRIES = ['start', 'forget', 'recall', 'space', 'mix', 'explain', 'result']
     assert.deepEqual(await p.evaluate(() => [document.title, document.querySelector('#title').textContent, document.documentElement.lang]), [TITLE[lang], TITLE[lang], lang]);
     assert.equal(await p.locator('#langs [aria-pressed=true]').getAttribute('data-lang'), lang);
     await look('own');
+    await p.fill('#mat', TITLE[lang]); await p.click('#make'); await p.click('#chat-other'); await p.waitForSelector('#reply'); await look('chats');
     await p.click('#sample'); await look('question'); // the bone quiz
     for (const s of ['race', 'film', 'facts']) { await p.click(`#n-${s}`); if (s === 'race') await p.waitForSelector('#rooms .set'); await look(s); }
     await p.click('#n-film');

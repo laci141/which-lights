@@ -103,7 +103,7 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     await Promise.all([site(), claude()]);
   };
 
-  // "Make my questions" always leads to questions, also where Claude cannot be reached
+  // "Make my questions" always leads to questions, with any chat and without one
   const questions = async () => {
     const p = await open(), facts = 'The human heart beats about 70 times in one minute when a person is resting. Oxygen travels from the lungs to every tissue inside the red blood cells. The largest artery of the body is called the aorta by every anatomist. Capillaries are so narrow that blood cells pass through them one after another. ';
     await p.click('#make'); assert.match(await p.textContent('p.no'), /Add some material/);
@@ -112,11 +112,31 @@ const chapter = (n, times) => `Chapter ${n} begins here. ${words.repeat(times)}`
     await shot(p, 'how-phone');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
     await p.evaluate(() => { navigator.clipboard.writeText = async (x) => { window.copied = x; }; window.open = (u) => { window.opened = u; }; });
-    await p.click('#toClaude'); await p.waitForSelector('#reply');
-    assert.deepEqual(await p.evaluate(() => [window.opened, window.copied.includes('red blood cells')]), ['https://claude.ai/new', true]);
+    for (const [name, address] of [['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app'], ['Claude', 'https://claude.ai/new'], ['other', null]]) {
+      await p.evaluate(() => { window.opened = window.copied = null; });
+      await p.click(`#chat-${name}`); await p.waitForFunction(() => window.copied); await p.waitForSelector('#reply');
+      assert.deepEqual(await p.evaluate(() => [window.opened, window.copied.includes('red blood cells'), /question\? = right answer \|/.test(window.copied)]), [address, true, true], name);
+      assert.equal(await p.locator('#chats [aria-pressed=true]').getAttribute('id'), `chat-${name}`);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
+      if (name === 'ChatGPT') await shot(p, 'how-chat');
+    }
     await p.fill('#reply', 'Sorry, I cannot.'); await p.click('#useReply'); assert.match(await p.textContent('#how .no'), /whole reply/);
     await p.fill('#reply', 'Here they are:\n1. **Largest artery?** = Aorta | Vein | Lung | Liver\n2. Beats a minute? = 70 | 20 | 200 | 500'); await p.click('#useReply');
     assert.equal(await p.textContent('#panel h2'), 'Largest artery?');
+    // The ways in which chats really reply: a code block, escaped signs, bold, an equals sign inside an answer
+    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).sets[0].list.map((c) => [c.q, c.a, ...(c.w || [])]));
+    const want = [['Which formula is it?', 'E = mc2', 'F = ma', 'U = RI', 'a = b'], ['Largest artery?', 'Aorta', 'Vein', 'Lung', 'Liver']];
+    for (const reply of [
+      'Sure!\n```text\nWhich formula is it? = E = mc2 | F = ma | U = RI | a = b\nLargest artery? = Aorta | Vein | Lung | Liver\n```',
+      '**Which formula is it?** \\= E = mc2 \\| F = ma \\| U = RI \\| a = b\r\n\r\n**Largest artery?** \\= Aorta \\| Vein \\| Lung \\| Liver',
+    ]) {
+      await p.click('#n-own'); await p.fill('#mat', facts); await p.click('#make'); await p.click('#chat-Gemini'); await p.fill('#reply', reply); await p.click('#useReply');
+      await p.waitForSelector('#mine'); assert.deepEqual(await saved(), want);
+    }
+    // Where copying is not allowed, the request is there to copy by hand
+    await p.evaluate(() => { navigator.clipboard.writeText = async () => { throw 0; }; window.opened = null; });
+    await p.click('#n-own'); await p.fill('#mat', facts); await p.click('#make'); await p.click('#chat-ChatGPT'); await p.waitForSelector('#byHand');
+    assert.match(await p.inputValue('#byHand'), /red blood cells/); assert.equal(await p.evaluate(() => window.opened), null);
     await p.click('#n-own'); await p.fill('#mat', facts); await p.click('#make'); await p.click('#gaps');
     assert.match(await p.textContent('#panel h2'), /_____/);
     await p.click('#n-own'); await p.fill('#mat', 'Too short'); await p.click('#make'); await p.click('#gaps'); assert.match(await p.textContent('p.no'), /too short/);

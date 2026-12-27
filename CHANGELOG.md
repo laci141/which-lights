@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27
+
+### Added
+- Questions from any AI chat: buttons for ChatGPT, Gemini and Claude copy the finished request and open the chat, a fourth one only copies it. The reply, pasted back, starts the quiz.
+
+### Changed
+- The request asks for one code block in plain text, and the page also reads replies with escaped signs or an equals sign inside an answer.
+
 ## 2026-12-26
 
 ### Added

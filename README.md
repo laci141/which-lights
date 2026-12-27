@@ -13,9 +13,9 @@ A study page: it quizzes you from your own material, brings every question back 
 
 ## Questions
 
-One line for each question: `question = answer`. For a race, wrong answers may follow: `question = answer | wrong | wrong | wrong`. Without them the page uses answers to the other questions, or nearby numbers. "Copy the request for Claude" makes a text that has Claude write such lines from your notes. On this site no AI runs and no key is needed.
+One line for each question: `question = answer`. For a race, wrong answers may follow: `question = answer | wrong | wrong | wrong`. Without them the page uses answers to the other questions, or nearby numbers.
 
-The site runs no AI. For ordinary text it offers two ways: a request to copy into any Claude chat, whose reply starts the quiz, or simple fill-in questions made on the page.
+The site runs no AI and needs no key. For ordinary text it offers two ways: a finished request to copy into ChatGPT, Gemini, Claude or any other AI chat, whose reply starts the quiz when you paste it back, or simple fill-in questions made on the page.
 
 ## What can be uploaded
 
